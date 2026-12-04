@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Audio track language** - Choose which audio language to download for videos with multiple dubbed tracks, from a new Audio button next to CC in the YouTube quick settings: keep the Original track, use the first available language from your Preferred list, or keep several languages as separate tracks in one file (Multi-track). Each pending queue item also has an Audio track button that lists the languages that video actually has, so you can override the choice per video. When a video doesn't have the selected language, the original audio is downloaded
 
+### Fixed
+- **Safari cookies** - Using Safari as the cookie browser no longer fails with "custom safari cookies database not found". Youwee was passing a profile name left over from another browser (`safari:Default`), which yt-dlp reads as a cookie file path. Safari now always uses its default cookie store, and switching browsers resets the profile so the new browser picks its own
+
 ## [0.21.0] - 2026-11-13
 
 ### Added

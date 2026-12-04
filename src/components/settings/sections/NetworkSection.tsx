@@ -167,7 +167,11 @@ export function NetworkSection({ highlightId }: NetworkSectionProps) {
                 </div>
                 <Select
                   value={cookieSettings.browser || ''}
-                  onValueChange={(v) => updateCookieSettings({ browser: v as BrowserType })}
+                  onValueChange={(v) => {
+                    if (v === cookieSettings.browser) return;
+                    // Profiles belong to one browser; clear it so the new browser picks its own.
+                    updateCookieSettings({ browser: v as BrowserType, browserProfile: '' });
+                  }}
                   disabled={isDetectingBrowsers}
                 >
                   <SelectTrigger className="h-8 w-full sm:w-[160px]">
