@@ -45,6 +45,11 @@ import {
   refreshPostDownloadWorkflowSteps,
 } from '@/lib/post-download-plugins';
 import { parseUniversalUrls } from '@/lib/sources';
+import {
+  sanitizeSubtitleFormat,
+  sanitizeSubtitleLangs,
+  sanitizeSubtitleMode,
+} from '@/lib/subtitle-options';
 import type {
   AudioBitrate,
   DownloadItem,
@@ -56,6 +61,8 @@ import type {
   PostDownloadPluginPayload,
   PreferredFps,
   Quality,
+  SubtitleFormat,
+  SubtitleMode,
   VideoCodec,
   VideoInfoResponse,
   YtdlpAdvancedOption,
@@ -74,6 +81,8 @@ import { UniversalContext } from './universal-context';
 const STORAGE_KEY = 'youwee-universal-settings';
 const DOWNLOAD_STORAGE_KEY = 'youwee-settings';
 const DOWNLOAD_QUEUE_IDLE_GRACE_MS = 1000;
+
+type SubtitleSettingKey = 'subtitleMode' | 'subtitleLangs' | 'subtitleEmbed' | 'subtitleFormat';
 
 // Format duration in seconds to HH:MM:SS or MM:SS
 function formatDuration(seconds: number): string {
@@ -243,6 +252,10 @@ export interface UniversalContextType {
   updateConcurrentDownloads: (concurrent: number) => void;
   updateLiveFromStart: (enabled: boolean) => void;
   updateSkipLive: (enabled: boolean) => void;
+  updateSubtitleMode: (mode: SubtitleMode) => void;
+  updateSubtitleLangs: (langs: string[]) => void;
+  updateSubtitleEmbed: (embed: boolean) => void;
+  updateSubtitleFormat: (format: SubtitleFormat) => void;
   updateAutoRetry: (enabled: boolean, maxAttempts: number, delaySeconds: number) => void;
   // Cookie error detection
   cookieError: { show: boolean; itemId?: string; kind: CookieErrorKind } | null;
@@ -250,6 +263,7 @@ export interface UniversalContextType {
   retryFailedDownload: (itemId: string) => void;
   // Per-item time range
   updateItemTimeRange: (id: string, start?: string, end?: string) => void;
+  updateItemSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
   selectItemOutputFolder: (id: string) => Promise<void>;
   // Rename completed file
   renameCompletedItem: (id: string, newName: string) => Promise<void>;
@@ -830,6 +844,28 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateItemSubtitles = useCallback(
+    (id: string, subtitleMode: SubtitleMode, subtitleLangs: string[]) => {
+      setItems((items) => {
+        const nextItems = items.map((item) => {
+          if (item.id !== id || !item.settings) return item;
+          const settings = item.settings as ItemUniversalSettings;
+          return {
+            ...item,
+            settings: {
+              ...settings,
+              subtitleMode: sanitizeSubtitleMode(subtitleMode),
+              subtitleLangs: sanitizeSubtitleLangs(subtitleLangs) ?? [],
+            },
+          };
+        });
+        itemsRef.current = nextItems;
+        return nextItems;
+      });
+    },
+    [],
+  );
+
   const updateItemOutputPath = useCallback((id: string, outputPath: string) => {
     setItems((items) => {
       const nextItems = items.map((item) => {
@@ -973,6 +1009,10 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       const embedSettings = loadEmbedSettings();
       const sponsorBlockArgs = loadSponsorBlockArgs();
       const advancedSettings = loadDownloadAdvancedSettings();
+      const itemQuality = itemSettings?.quality ?? settings.quality;
+      const itemFormat = itemSettings?.format ?? settings.format;
+      const isAudioOnlyDownload =
+        itemQuality === 'audio' || ['mp3', 'm4a', 'opus'].includes(itemFormat);
 
       const autoRetryEnabled = itemSettings?.autoRetryEnabled ?? settings.autoRetryEnabled;
       const maxRetries = clampAutoRetryMaxAttempts(
@@ -1020,10 +1060,13 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
             preferredFps: itemSettings?.preferredFps ?? settings.preferredFps,
             audioBitrate: itemSettings?.audioBitrate ?? settings.audioBitrate,
             playlistLimit: null,
-            subtitleMode: 'off',
-            subtitleLangs: '',
-            subtitleEmbed: false,
-            subtitleFormat: 'srt',
+            // Subtitles are skipped for audio-only downloads, like on the YouTube page
+            subtitleMode: isAudioOnlyDownload
+              ? 'off'
+              : (itemSettings?.subtitleMode ?? settings.subtitleMode),
+            subtitleLangs: (itemSettings?.subtitleLangs ?? settings.subtitleLangs).join(','),
+            subtitleEmbed: itemSettings?.subtitleEmbed ?? settings.subtitleEmbed,
+            subtitleFormat: itemSettings?.subtitleFormat ?? settings.subtitleFormat,
             // Logging settings
             logStderr,
             // Cookie settings
@@ -1340,6 +1383,35 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateSubtitleSettings = useCallback(
+    (updates: Partial<Pick<UniversalSettings, SubtitleSettingKey>>) => {
+      setSettings((s) => {
+        const newSettings = { ...s, ...updates };
+        saveSettings(newSettings);
+        return newSettings;
+      });
+    },
+    [],
+  );
+  const updateSubtitleMode = useCallback(
+    (mode: SubtitleMode) => updateSubtitleSettings({ subtitleMode: sanitizeSubtitleMode(mode) }),
+    [updateSubtitleSettings],
+  );
+  const updateSubtitleLangs = useCallback(
+    (langs: string[]) =>
+      updateSubtitleSettings({ subtitleLangs: sanitizeSubtitleLangs(langs) ?? [] }),
+    [updateSubtitleSettings],
+  );
+  const updateSubtitleEmbed = useCallback(
+    (subtitleEmbed: boolean) => updateSubtitleSettings({ subtitleEmbed }),
+    [updateSubtitleSettings],
+  );
+  const updateSubtitleFormat = useCallback(
+    (format: SubtitleFormat) =>
+      updateSubtitleSettings({ subtitleFormat: sanitizeSubtitleFormat(format) }),
+    [updateSubtitleSettings],
+  );
+
   const updateAutoRetry = useCallback(
     (autoRetryEnabled: boolean, autoRetryMaxAttempts: number, autoRetryDelaySeconds: number) => {
       setSettings((s) => {
@@ -1421,6 +1493,10 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       updateConcurrentDownloads,
       updateLiveFromStart,
       updateSkipLive,
+      updateSubtitleMode,
+      updateSubtitleLangs,
+      updateSubtitleEmbed,
+      updateSubtitleFormat,
       updateAutoRetry,
       // Cookie error detection
       cookieError,
@@ -1428,6 +1504,7 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       retryFailedDownload,
       // Per-item time range
       updateItemTimeRange,
+      updateItemSubtitles,
       selectItemOutputFolder,
       renameCompletedItem,
     }),
@@ -1455,11 +1532,16 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       updateConcurrentDownloads,
       updateLiveFromStart,
       updateSkipLive,
+      updateSubtitleMode,
+      updateSubtitleLangs,
+      updateSubtitleEmbed,
+      updateSubtitleFormat,
       updateAutoRetry,
       cookieError,
       clearCookieError,
       retryFailedDownload,
       updateItemTimeRange,
+      updateItemSubtitles,
       selectItemOutputFolder,
       renameCompletedItem,
     ],

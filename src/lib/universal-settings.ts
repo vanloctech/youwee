@@ -3,6 +3,11 @@ import {
   clampAutoRetryDelaySeconds,
   clampAutoRetryMaxAttempts,
 } from '@/lib/download-retry';
+import {
+  sanitizeSubtitleFormat,
+  sanitizeSubtitleLangs,
+  sanitizeSubtitleMode,
+} from '@/lib/subtitle-options';
 import type {
   AudioBitrate,
   FilenameMetadataField,
@@ -13,6 +18,8 @@ import type {
   PluginWorkflowStepSnapshot,
   PreferredFps,
   Quality,
+  SubtitleFormat,
+  SubtitleMode,
   VideoCodec,
   YtdlpAdvancedOption,
 } from '@/lib/types';
@@ -28,6 +35,10 @@ export interface UniversalSettings {
   concurrentDownloads: number;
   liveFromStart: boolean;
   skipLive: boolean;
+  subtitleMode: SubtitleMode;
+  subtitleLangs: string[];
+  subtitleEmbed: boolean;
+  subtitleFormat: SubtitleFormat;
   speedLimitEnabled: boolean;
   speedLimitValue: number;
   speedLimitUnit: 'K' | 'M' | 'G';
@@ -77,6 +88,10 @@ export function createDefaultUniversalSettings(
     concurrentDownloads: saved.concurrentDownloads || 1,
     liveFromStart: saved.liveFromStart === true,
     skipLive: saved.skipLive === true,
+    subtitleMode: sanitizeSubtitleMode(saved.subtitleMode),
+    subtitleLangs: sanitizeSubtitleLangs(saved.subtitleLangs) ?? ['en'],
+    subtitleEmbed: saved.subtitleEmbed === true,
+    subtitleFormat: sanitizeSubtitleFormat(saved.subtitleFormat),
     speedLimitEnabled: saved.speedLimitEnabled === true,
     speedLimitValue: saved.speedLimitValue || 10,
     speedLimitUnit: saved.speedLimitUnit || 'M',
@@ -103,6 +118,10 @@ export function serializeUniversalSettings(
     concurrentDownloads: settings.concurrentDownloads,
     liveFromStart: settings.liveFromStart,
     skipLive: settings.skipLive,
+    subtitleMode: settings.subtitleMode,
+    subtitleLangs: settings.subtitleLangs,
+    subtitleEmbed: settings.subtitleEmbed,
+    subtitleFormat: settings.subtitleFormat,
     speedLimitEnabled: settings.speedLimitEnabled,
     speedLimitValue: settings.speedLimitValue,
     speedLimitUnit: settings.speedLimitUnit,
@@ -129,6 +148,10 @@ export function buildItemUniversalSettingsSnapshot(
     ytdlpAdvancedOptions: sanitizeYtdlpAdvancedOptions(options.ytdlpAdvancedOptions),
     liveFromStart: settings.liveFromStart,
     skipLive: settings.skipLive,
+    subtitleMode: settings.subtitleMode,
+    subtitleLangs: [...settings.subtitleLangs],
+    subtitleEmbed: settings.subtitleEmbed,
+    subtitleFormat: settings.subtitleFormat,
     numberQueueItems: options.numberQueueItems,
     filenameMetadataEnabled: options.filenameMetadataEnabled,
     filenameMetadataFields: [...options.filenameMetadataFields],

@@ -1,4 +1,3 @@
-import { invoke } from '@tauri-apps/api/core';
 import { Languages, Loader2, RefreshCw } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,14 +15,9 @@ import {
 } from '@/lib/audio-tracks';
 import { localizeUnknownError } from '@/lib/backend-error';
 import { MAX_AUDIO_LANGS } from '@/lib/download-settings';
-import { buildCookieProxyInvokeOptions, loadNetworkSettings } from '@/lib/network-config';
-import type {
-  AudioTrackInfo,
-  AudioTrackMode,
-  ItemDownloadSettings,
-  VideoInfoResponse,
-} from '@/lib/types';
+import type { AudioTrackInfo, AudioTrackMode, ItemDownloadSettings } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { loadVideoTrackInfo } from '@/lib/video-track-info';
 
 interface QueueItemAudioTrackButtonProps {
   itemId: string;
@@ -67,11 +61,7 @@ export function QueueItemAudioTrackButton({
   const loadTracks = useCallback(async () => {
     setLoadState({ status: 'loading' });
     try {
-      const { cookieSettings, proxySettings } = loadNetworkSettings();
-      const result = await invoke<VideoInfoResponse>('get_video_info', {
-        url,
-        ...buildCookieProxyInvokeOptions(cookieSettings, proxySettings),
-      });
+      const result = await loadVideoTrackInfo(url);
       setLoadState({ status: 'loaded', tracks: result.audio_tracks ?? [] });
     } catch (error) {
       setLoadState({ status: 'error', message: localizeUnknownError(error) });
@@ -188,7 +178,13 @@ export function QueueItemAudioTrackButton({
           {isActive ? formatAudioTrackSummary(mode, selectedLangs) : t('queue.audioTrack.button')}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="start" side="bottom" sideOffset={6}>
+      <PopoverContent
+        className="w-80 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-0"
+        align="start"
+        side="bottom"
+        sideOffset={6}
+        collisionPadding={8}
+      >
         <AudioTrackPopoverContent
           title={t('settings.audioTrack')}
           modeLabel={t('settings.audioTrackMode')}

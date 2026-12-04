@@ -52,12 +52,35 @@ pub struct AudioTrackInfo {
     pub is_original: bool,
 }
 
+/// Kind of subtitle track, from most to least preferred.
+#[derive(Clone, Copy, Serialize, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[serde(rename_all = "lowercase")]
+pub enum SubtitleTrackKind {
+    /// Subtitles uploaded by the creator
+    Manual,
+    /// Auto-generated captions in the spoken language
+    Auto,
+    /// Auto-generated captions machine-translated into another language
+    Translated,
+}
+
+/// Distinct subtitle language available for a video
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct SubtitleTrackInfo {
+    /// Language code exactly as yt-dlp expects it in `--sub-langs`, e.g. "zh-TW"
+    pub language: String,
+    /// Human readable name reported by the site, e.g. "Chinese (Taiwan)"
+    pub name: Option<String>,
+    pub kind: SubtitleTrackKind,
+}
+
 /// Response containing video info and available formats
 #[derive(Clone, Serialize, Debug)]
 pub struct VideoInfoResponse {
     pub info: VideoInfo,
     pub formats: Vec<FormatOption>,
     pub audio_tracks: Vec<AudioTrackInfo>,
+    pub subtitle_tracks: Vec<SubtitleTrackInfo>,
 }
 
 /// Playlist entry with basic video info

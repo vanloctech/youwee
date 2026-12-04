@@ -21,7 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { ScheduleConfig } from '@/hooks/useSchedule';
-import type { DownloadItem } from '@/lib/types';
+import type { DownloadItem, SubtitleMode } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import {
   filterQueueItems,
@@ -51,6 +51,7 @@ interface UniversalQueueListProps {
   isDownloading: boolean;
   onRemove: (id: string) => void;
   onUpdateTimeRange: (id: string, start?: string, end?: string) => void;
+  onUpdateSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
   onSelectOutputFolder: (id: string) => Promise<void>;
   onRename: (id: string, newName: string) => Promise<void>;
   onClearCompleted: () => void;
@@ -63,6 +64,7 @@ export function UniversalQueueList({
   isDownloading,
   onRemove,
   onUpdateTimeRange,
+  onUpdateSubtitles,
   onSelectOutputFolder,
   onRename,
   onClearCompleted,
@@ -190,6 +192,7 @@ export function UniversalQueueList({
                 disabled={isDownloading}
                 onRemove={onRemove}
                 onUpdateTimeRange={onUpdateTimeRange}
+                onUpdateSubtitles={onUpdateSubtitles}
                 onSelectOutputFolder={onSelectOutputFolder}
                 onRename={onRename}
                 onScheduleUpcomingLive={onScheduleUpcomingLive}

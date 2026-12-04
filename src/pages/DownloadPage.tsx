@@ -69,6 +69,7 @@ export function DownloadPage({ onNavigateToSettings }: DownloadPageProps) {
     retryFailedDownload,
     updateItemTimeRange,
     updateItemAudioTracks,
+    updateItemSubtitles,
     selectItemOutputFolder,
     renameCompletedItem,
   } = useDownload();
@@ -212,6 +213,7 @@ export function DownloadPage({ onNavigateToSettings }: DownloadPageProps) {
               onRemove={removeItem}
               onUpdateTimeRange={updateItemTimeRange}
               onUpdateAudioTracks={updateItemAudioTracks}
+              onUpdateSubtitles={updateItemSubtitles}
               onSelectOutputFolder={selectItemOutputFolder}
               onRename={renameCompletedItem}
               onClearCompleted={clearCompleted}

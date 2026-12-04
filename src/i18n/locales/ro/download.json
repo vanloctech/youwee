@@ -211,6 +211,21 @@
       "originalBadge": "Original",
       "unavailable": "nu există în acest videoclip"
     },
+    "subtitleTrack": {
+      "button": "Subtitrări",
+      "loading": "Se încarcă subtitrările...",
+      "error": "Nu s-au putut încărca subtitrările",
+      "retry": "Reîncearcă",
+      "none": "Acest videoclip nu are subtitrări. Poți alege totuși limbi uzuale.",
+      "onlyAuto": "Acest videoclip are doar subtitrări generate automat. Comută pe Auto pentru a le alege.",
+      "autoBadge": "Auto",
+      "translatedBadge": "Tradusă",
+      "showTranslated": "Arată {{count}} traduse automat",
+      "hideTranslated": "Ascunde cele traduse automat",
+      "unavailable": "nu există în acest videoclip",
+      "allLanguages": "Nicio limbă selectată: se descarcă toate subtitrările disponibile",
+      "hint": "Manual descarcă subtitrările încărcate de creator. Auto include și subtitrările generate automat. Codurile corespund pistelor acestui videoclip."
+    },
     "regenerateSummary": "Regenerează rezumatul",
     "empty": {
       "title": "Niciun videoclip încă",

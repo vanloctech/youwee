@@ -9,6 +9,8 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Thêm mới
 - **Ngôn ngữ âm thanh** - Chọn ngôn ngữ âm thanh cần tải cho video có nhiều track lồng tiếng, qua nút Âm thanh mới cạnh CC trong phần cài đặt nhanh của trang YouTube: giữ track Gốc, dùng ngôn ngữ đầu tiên có sẵn trong danh sách Ưu tiên, hoặc giữ nhiều ngôn ngữ thành các track riêng trong cùng một file (Nhiều track). Mỗi mục đang chờ trong hàng đợi cũng có nút Track âm thanh liệt kê các ngôn ngữ mà video đó thực sự có, để chọn riêng cho từng video. Nếu video không có ngôn ngữ đã chọn, âm thanh gốc sẽ được tải
+- **Chọn phụ đề cho từng video** - Mỗi mục đang chờ trong hàng đợi giờ có nút Phụ đề liệt kê đúng các track phụ đề mà video có (do người đăng tải lên, tạo tự động và dịch máy), để chọn chính xác ngôn ngữ như `zh-TW` hay `en-US` cho video đó thay vì danh sách cố định trong CC
+- **Phụ đề ở trang Universal** - Trang Universal giờ có cài đặt phụ đề CC giống trang YouTube, kèm nút Phụ đề cho từng video, để tải phụ đề từ các trang web khác
 
 ### Sửa lỗi
 - **Cookie Safari** - Chọn Safari làm trình duyệt lấy cookie không còn báo lỗi "custom safari cookies database not found". Trước đây Youwee gửi kèm tên profile còn sót lại từ trình duyệt khác (`safari:Default`), khiến yt-dlp hiểu nhầm đó là đường dẫn file cookie. Giờ Safari luôn dùng kho cookie mặc định, và khi đổi trình duyệt thì profile được đặt lại để trình duyệt mới tự chọn profile của nó

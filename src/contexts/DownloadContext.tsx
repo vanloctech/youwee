@@ -59,6 +59,7 @@ import {
   refreshPostDownloadWorkflowSteps,
 } from '@/lib/post-download-plugins';
 import { extractUrls } from '@/lib/sources';
+import { sanitizeSubtitleLangs, sanitizeSubtitleMode } from '@/lib/subtitle-options';
 import type {
   AudioBitrate,
   AudioTrackMode,
@@ -290,6 +291,7 @@ export interface DownloadContextType {
   // Per-item time range
   updateItemTimeRange: (id: string, start?: string, end?: string) => void;
   updateItemAudioTracks: (id: string, mode: AudioTrackMode, langs: string[]) => void;
+  updateItemSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
   selectItemOutputFolder: (id: string) => Promise<void>;
   // Rename completed file
   renameCompletedItem: (id: string, newName: string) => Promise<void>;
@@ -1222,6 +1224,28 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const updateItemSubtitles = useCallback(
+    (id: string, subtitleMode: SubtitleMode, subtitleLangs: string[]) => {
+      setItems((items) => {
+        const nextItems = items.map((item) => {
+          if (item.id !== id || !item.settings) return item;
+          const settings = item.settings as ItemDownloadSettings;
+          return {
+            ...item,
+            settings: {
+              ...settings,
+              subtitleMode: sanitizeSubtitleMode(subtitleMode),
+              subtitleLangs: sanitizeSubtitleLangs(subtitleLangs) ?? [],
+            },
+          };
+        });
+        itemsRef.current = nextItems;
+        return nextItems;
+      });
+    },
+    [],
+  );
+
   const updateItemOutputPath = useCallback((id: string, outputPath: string) => {
     setItems((items) => {
       const nextItems = items.map((item) => {
@@ -2082,6 +2106,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       // Per-item time range
       updateItemTimeRange,
       updateItemAudioTracks,
+      updateItemSubtitles,
       selectItemOutputFolder,
       renameCompletedItem,
     }),
@@ -2150,6 +2175,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       filterDownloadedDuplicateCandidates,
       updateItemTimeRange,
       updateItemAudioTracks,
+      updateItemSubtitles,
       selectItemOutputFolder,
       renameCompletedItem,
     ],

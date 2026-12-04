@@ -211,6 +211,21 @@
       "originalBadge": "Original",
       "unavailable": "não existe neste vídeo"
     },
+    "subtitleTrack": {
+      "button": "Legendas",
+      "loading": "Carregando legendas...",
+      "error": "Não foi possível carregar as legendas",
+      "retry": "Tentar novamente",
+      "none": "Este vídeo não tem legendas. Você ainda pode escolher idiomas comuns.",
+      "onlyAuto": "Este vídeo só tem legendas automáticas. Mude para Automático para escolhê-las.",
+      "autoBadge": "Auto",
+      "translatedBadge": "Traduzida",
+      "showTranslated": "Mostrar {{count}} traduzidas automaticamente",
+      "hideTranslated": "Ocultar traduzidas automaticamente",
+      "unavailable": "não está neste vídeo",
+      "allLanguages": "Nenhum idioma selecionado: todas as legendas disponíveis são baixadas",
+      "hint": "Manual baixa as legendas enviadas pelo criador. Automático também inclui as geradas automaticamente. Os códigos correspondem às faixas deste vídeo."
+    },
     "regenerateSummary": "Gerar resumo novamente",
     "empty": {
       "title": "Nenhum vídeo ainda",

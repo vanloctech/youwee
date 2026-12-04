@@ -211,6 +211,21 @@
       "originalBadge": "オリジナル",
       "unavailable": "この動画にはありません"
     },
+    "subtitleTrack": {
+      "button": "字幕",
+      "loading": "字幕を読み込み中...",
+      "error": "字幕を読み込めませんでした",
+      "retry": "再試行",
+      "none": "この動画には字幕がありません。よく使う言語から選ぶこともできます。",
+      "onlyAuto": "この動画には自動生成字幕しかありません。「自動」に切り替えて選択してください。",
+      "autoBadge": "自動",
+      "translatedBadge": "自動翻訳",
+      "showTranslated": "自動翻訳を{{count}}件表示",
+      "hideTranslated": "自動翻訳を隠す",
+      "unavailable": "この動画にはありません",
+      "allLanguages": "言語未選択：利用可能なすべての字幕をダウンロードします",
+      "hint": "「手動」は投稿者がアップロードした字幕を、「自動」は自動生成字幕も含めてダウンロードします。コードはこの動画のトラックと一致します。"
+    },
     "regenerateSummary": "要約を再生成",
     "empty": {
       "title": "まだ動画はありません",

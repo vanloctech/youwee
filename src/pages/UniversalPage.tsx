@@ -51,10 +51,15 @@ export function UniversalPage({ onNavigateToSettings }: UniversalPageProps) {
     updateConcurrentDownloads,
     updateLiveFromStart,
     updateSkipLive,
+    updateSubtitleMode,
+    updateSubtitleLangs,
+    updateSubtitleEmbed,
+    updateSubtitleFormat,
     cookieError,
     clearCookieError,
     retryFailedDownload,
     updateItemTimeRange,
+    updateItemSubtitles,
     selectItemOutputFolder,
     renameCompletedItem,
   } = useUniversal();
@@ -134,6 +139,10 @@ export function UniversalPage({ onNavigateToSettings }: UniversalPageProps) {
             onSelectFolder={selectOutputFolder}
             onLiveFromStartChange={updateLiveFromStart}
             onSkipLiveChange={updateSkipLive}
+            onSubtitleModeChange={updateSubtitleMode}
+            onSubtitleLangsChange={updateSubtitleLangs}
+            onSubtitleEmbedChange={updateSubtitleEmbed}
+            onSubtitleFormatChange={updateSubtitleFormat}
           />
         </div>
 
@@ -148,6 +157,7 @@ export function UniversalPage({ onNavigateToSettings }: UniversalPageProps) {
             isDownloading={isDownloading}
             onRemove={removeItem}
             onUpdateTimeRange={updateItemTimeRange}
+            onUpdateSubtitles={updateItemSubtitles}
             onSelectOutputFolder={selectItemOutputFolder}
             onRename={renameCompletedItem}
             onClearCompleted={clearCompleted}

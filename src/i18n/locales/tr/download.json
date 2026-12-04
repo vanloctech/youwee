@@ -211,6 +211,21 @@
       "originalBadge": "Orijinal",
       "unavailable": "bu videoda yok"
     },
+    "subtitleTrack": {
+      "button": "Altyazılar",
+      "loading": "Altyazılar yükleniyor...",
+      "error": "Altyazılar yüklenemedi",
+      "retry": "Tekrar dene",
+      "none": "Bu videoda altyazı yok. Yine de yaygın dilleri seçebilirsin.",
+      "onlyAuto": "Bu videoda yalnızca otomatik altyazılar var. Seçmek için Otomatik'e geç.",
+      "autoBadge": "Otomatik",
+      "translatedBadge": "Çeviri",
+      "showTranslated": "{{count}} otomatik çeviriyi göster",
+      "hideTranslated": "Otomatik çevirileri gizle",
+      "unavailable": "bu videoda yok",
+      "allLanguages": "Dil seçilmedi: mevcut tüm altyazılar indirilir",
+      "hint": "Manuel, içerik sahibinin yüklediği altyazıları indirir. Otomatik, otomatik oluşturulan altyazıları da içerir. Kodlar bu videonun parçalarıyla eşleşir."
+    },
     "regenerateSummary": "Özeti yeniden oluştur",
     "empty": {
       "title": "Henüz video yok",
