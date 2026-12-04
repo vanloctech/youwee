@@ -10,6 +10,9 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Thêm mới
 - **Ngôn ngữ âm thanh** - Chọn ngôn ngữ âm thanh cần tải cho video có nhiều track lồng tiếng, qua nút Âm thanh mới cạnh CC trong phần cài đặt nhanh của trang YouTube: giữ track Gốc, dùng ngôn ngữ đầu tiên có sẵn trong danh sách Ưu tiên, hoặc giữ nhiều ngôn ngữ thành các track riêng trong cùng một file (Nhiều track). Mỗi mục đang chờ trong hàng đợi cũng có nút Track âm thanh liệt kê các ngôn ngữ mà video đó thực sự có, để chọn riêng cho từng video. Nếu video không có ngôn ngữ đã chọn, âm thanh gốc sẽ được tải
 
+### Sửa lỗi
+- **Cookie Safari** - Chọn Safari làm trình duyệt lấy cookie không còn báo lỗi "custom safari cookies database not found". Trước đây Youwee gửi kèm tên profile còn sót lại từ trình duyệt khác (`safari:Default`), khiến yt-dlp hiểu nhầm đó là đường dẫn file cookie. Giờ Safari luôn dùng kho cookie mặc định, và khi đổi trình duyệt thì profile được đặt lại để trình duyệt mới tự chọn profile của nó
+
 ## [0.21.0] - 2026-11-13
 
 ### Thêm mới

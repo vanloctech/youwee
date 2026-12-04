@@ -926,7 +926,10 @@ pub fn build_cookie_args(
         "browser" => {
             if let Some(browser) = cookie_browser {
                 let mut cookie_arg = browser.to_string();
-                if let Some(profile) = cookie_browser_profile {
+                // Safari has no profiles: yt-dlp reads `safari:<x>` as a custom cookie
+                // database path, so a profile left over from another browser breaks it.
+                let supports_profiles = !browser.eq_ignore_ascii_case("safari");
+                if let Some(profile) = cookie_browser_profile.filter(|_| supports_profiles) {
                     if !profile.is_empty() {
                         let profile = if browser.eq_ignore_ascii_case("firefox") {
                             resolve_firefox_profile_for_cookies(profile)
@@ -1207,6 +1210,32 @@ mod tests {
     #[test]
     fn build_site_header_args_ignores_bilibili_text_outside_host() {
         assert!(build_site_header_args("https://example.com/watch?url=bilibili.com").is_empty());
+    }
+
+    #[test]
+    fn build_cookie_args_ignores_profile_for_safari() {
+        let args = build_cookie_args(
+            "https://www.youtube.com/watch?v=abc",
+            Some("browser"),
+            Some("safari"),
+            Some("Default"),
+            None,
+            None,
+        );
+        assert_eq!(args, vec!["--cookies-from-browser", "safari"]);
+    }
+
+    #[test]
+    fn build_cookie_args_keeps_profile_for_chromium_browsers() {
+        let args = build_cookie_args(
+            "https://www.youtube.com/watch?v=abc",
+            Some("browser"),
+            Some("chrome"),
+            Some("Profile 1"),
+            None,
+            None,
+        );
+        assert_eq!(args, vec!["--cookies-from-browser", "chrome:Profile 1"]);
     }
 
     #[test]
