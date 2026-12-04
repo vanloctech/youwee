@@ -38,6 +38,18 @@ pub struct FormatOption {
     pub format_note: Option<String>,
     pub fps: Option<f64>,
     pub quality: Option<f64>,
+    pub language: Option<String>,
+}
+
+/// Distinct audio language track available for a video
+#[derive(Clone, Serialize, Debug, PartialEq)]
+pub struct AudioTrackInfo {
+    /// Language code reported by yt-dlp, e.g. "en", "vi", "zh-Hans"
+    pub language: String,
+    /// Human readable name from yt-dlp's format note, e.g. "English"
+    pub label: Option<String>,
+    /// True for the original/default audio track
+    pub is_original: bool,
 }
 
 /// Response containing video info and available formats
@@ -45,6 +57,7 @@ pub struct FormatOption {
 pub struct VideoInfoResponse {
     pub info: VideoInfo,
     pub formats: Vec<FormatOption>,
+    pub audio_tracks: Vec<AudioTrackInfo>,
 }
 
 /// Playlist entry with basic video info

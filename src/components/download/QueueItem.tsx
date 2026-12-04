@@ -8,6 +8,7 @@ import {
   Copy,
   FolderOpen,
   HardDrive,
+  Languages,
   Lightbulb,
   ListVideo,
   Loader2,
@@ -21,12 +22,14 @@ import {
 } from 'lucide-react';
 import { type ChangeEvent, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { QueueItemAudioTrackButton } from '@/components/download/QueueItemAudioTrackButton';
 import { SchedulePopover } from '@/components/download/SchedulePopover';
 import { SimpleMarkdown } from '@/components/ui/simple-markdown';
 import { useAI } from '@/contexts/AIContext';
 import type { ScheduleConfig } from '@/hooks/useSchedule';
+import { formatAudioTrackSummary, isAudioTrackSelectionActive } from '@/lib/audio-tracks';
 import { openFileLocation } from '@/lib/open-file-location';
-import type { DownloadItem, ItemDownloadSettings } from '@/lib/types';
+import type { AudioTrackMode, DownloadItem, ItemDownloadSettings } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { extractYouTubeVideoId, youtubeThumbnailUrl } from '@/lib/youtube-url';
 import { ThumbnailCompletedBadge, ThumbnailFailedBadge } from './ThumbnailStatusBadge';
@@ -111,6 +114,7 @@ interface QueueItemProps {
   disabled?: boolean;
   onRemove: (id: string) => void;
   onUpdateTimeRange: (id: string, start?: string, end?: string) => void;
+  onUpdateAudioTracks: (id: string, mode: AudioTrackMode, langs: string[]) => void;
   onSelectOutputFolder: (id: string) => Promise<void>;
   onRename: (id: string, newName: string) => Promise<void>;
   onScheduleUpcomingLive?: (config: ScheduleConfig) => void;
@@ -123,6 +127,7 @@ export function QueueItem({
   disabled,
   onRemove,
   onUpdateTimeRange,
+  onUpdateAudioTracks,
   onSelectOutputFolder,
   onRename,
   onScheduleUpcomingLive,
@@ -186,6 +191,17 @@ export function QueueItem({
   const itemSettings = item.settings as ItemDownloadSettings | undefined;
 
   const hasTimeRange = !!(itemSettings?.timeRangeStart && itemSettings?.timeRangeEnd);
+  const itemIsAudioOnly =
+    itemSettings?.quality === 'audio' ||
+    ['mp3', 'm4a', 'opus'].includes(itemSettings?.format ?? '');
+  const itemAudioTrackMode: AudioTrackMode =
+    itemIsAudioOnly && itemSettings?.audioTrackMode === 'multi'
+      ? 'preferred'
+      : (itemSettings?.audioTrackMode ?? 'original');
+  const hasAudioTrackSelection = isAudioTrackSelectionActive(
+    itemAudioTrackMode,
+    itemSettings?.audioLangs,
+  );
   const outputPath = itemSettings?.outputPath ?? '';
   const outputFolderName = outputPath ? getFolderName(outputPath) : '';
 
@@ -488,6 +504,14 @@ export function QueueItem({
             </span>
           )}
 
+          {/* Audio track info badge (read-only, shown when not pending) */}
+          {!isPending && hasAudioTrackSelection && itemSettings?.audioLangs && (
+            <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-medium">
+              <Languages className="w-3 h-3" />
+              {formatAudioTrackSummary(itemAudioTrackMode, itemSettings.audioLangs)}
+            </span>
+          )}
+
           {/* Completed Info: Resolution, Size, Format */}
           {isCompleted && (
             <>
@@ -586,6 +610,18 @@ export function QueueItem({
                   ? `${itemSettings.timeRangeStart}-${itemSettings.timeRangeEnd}`
                   : t('queue.timeRange.title')}
               </button>
+            )}
+
+            {/* Audio track language button (only when pending) */}
+            {isPending && itemSettings && (
+              <QueueItemAudioTrackButton
+                itemId={item.id}
+                url={item.url}
+                settings={itemSettings}
+                isPlaylist={item.isPlaylist}
+                disabled={disabled}
+                onUpdateAudioTracks={onUpdateAudioTracks}
+              />
             )}
 
             {/* AI Summarize Button */}

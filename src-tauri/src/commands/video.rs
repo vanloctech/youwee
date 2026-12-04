@@ -4,7 +4,8 @@ use crate::services::{
     run_ytdlp_json_with_cookies, run_ytdlp_with_stderr, run_ytdlp_with_stderr_and_cookies,
 };
 use crate::types::{
-    BackendError, FormatOption, PlaylistVideoEntry, SubtitleInfo, VideoInfo, VideoInfoResponse,
+    AudioTrackInfo, BackendError, FormatOption, PlaylistVideoEntry, SubtitleInfo, VideoInfo,
+    VideoInfoResponse,
 };
 use crate::utils::{normalize_url, validate_url};
 use std::time::Duration;
@@ -1020,7 +1021,123 @@ pub async fn get_video_basic_info(
     Ok(VideoInfoResponse {
         info,
         formats: Vec::new(),
+        audio_tracks: Vec::new(),
     })
+}
+
+/// Clean a yt-dlp audio format note such as "English original (default), low, DRC"
+/// into a language label like "English".
+fn audio_track_label(format_note: &str) -> Option<String> {
+    let first = format_note.split(',').next()?.trim();
+    let mut label = first.to_string();
+    for suffix in [" (default)", " original", " secondary", " descriptive"] {
+        if let Some(stripped) = label.strip_suffix(suffix) {
+            label = stripped.trim().to_string();
+        }
+    }
+    if label.is_empty() {
+        None
+    } else {
+        Some(label)
+    }
+}
+
+/// Collect the distinct audio languages available in yt-dlp's `formats` array.
+/// Returns the original track first, then the rest sorted by label.
+fn extract_audio_tracks(formats: &[serde_json::Value]) -> Vec<AudioTrackInfo> {
+    let mut tracks: Vec<AudioTrackInfo> = Vec::new();
+
+    for format in formats {
+        let has_audio = format
+            .get("acodec")
+            .and_then(|v| v.as_str())
+            .is_some_and(|codec| codec != "none");
+        if !has_audio {
+            continue;
+        }
+        let Some(language) = format
+            .get("language")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|lang| !lang.is_empty())
+        else {
+            continue;
+        };
+
+        let note = format
+            .get("format_note")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        let is_original = format
+            .get("language_preference")
+            .and_then(|v| v.as_i64())
+            .is_some_and(|pref| pref >= 10)
+            || note.to_lowercase().contains("original");
+        let label = audio_track_label(note);
+
+        if let Some(existing) = tracks.iter_mut().find(|t| t.language == language) {
+            existing.is_original |= is_original;
+            if existing.label.is_none() {
+                existing.label = label;
+            }
+        } else {
+            tracks.push(AudioTrackInfo {
+                language: language.to_string(),
+                label,
+                is_original,
+            });
+        }
+    }
+
+    tracks.sort_by(|a, b| {
+        b.is_original.cmp(&a.is_original).then_with(|| {
+            a.label
+                .as_deref()
+                .unwrap_or(&a.language)
+                .cmp(b.label.as_deref().unwrap_or(&b.language))
+        })
+    });
+    tracks
+}
+
+#[cfg(test)]
+mod audio_track_info_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn extracts_distinct_audio_languages_with_original_first() {
+        let formats = vec![
+            json!({"format_id": "139-15", "acodec": "mp4a.40.5", "vcodec": "none", "language": "vi", "format_note": "Vietnamese, low", "language_preference": -1}),
+            json!({"format_id": "251-15", "acodec": "opus", "vcodec": "none", "language": "vi", "format_note": "Vietnamese, medium", "language_preference": -1}),
+            json!({"format_id": "251-drc", "acodec": "opus", "vcodec": "none", "language": "en", "format_note": "English original (default), medium, DRC", "language_preference": 10}),
+            json!({"format_id": "139-2", "acodec": "mp4a.40.5", "vcodec": "none", "language": "ko", "format_note": "Korean secondary, low", "language_preference": -1}),
+            json!({"format_id": "616", "acodec": "none", "vcodec": "vp9", "language": "en"}),
+            json!({"format_id": "18", "acodec": "mp4a.40.2", "vcodec": "avc1"}),
+        ];
+
+        let tracks = extract_audio_tracks(&formats);
+        assert_eq!(
+            tracks,
+            vec![
+                AudioTrackInfo {
+                    language: "en".into(),
+                    label: Some("English".into()),
+                    is_original: true
+                },
+                AudioTrackInfo {
+                    language: "ko".into(),
+                    label: Some("Korean".into()),
+                    is_original: false
+                },
+                AudioTrackInfo {
+                    language: "vi".into(),
+                    label: Some("Vietnamese".into()),
+                    is_original: false
+                },
+            ]
+        );
+    }
 }
 
 #[tauri::command]
@@ -1214,6 +1331,10 @@ pub async fn get_video_info(
                         .map(|s| s.to_string()),
                     fps: f.get("fps").and_then(|v| v.as_f64()),
                     quality: f.get("quality").and_then(|v| v.as_f64()),
+                    language: f
+                        .get("language")
+                        .and_then(|v| v.as_str())
+                        .map(|s| s.to_string()),
                 })
             })
             .collect()
@@ -1229,7 +1350,17 @@ pub async fn get_video_info(
     )
     .ok();
 
-    Ok(VideoInfoResponse { info, formats })
+    let audio_tracks = json
+        .get("formats")
+        .and_then(|v| v.as_array())
+        .map(|formats| extract_audio_tracks(formats))
+        .unwrap_or_default();
+
+    Ok(VideoInfoResponse {
+        info,
+        formats,
+        audio_tracks,
+    })
 }
 
 #[tauri::command]

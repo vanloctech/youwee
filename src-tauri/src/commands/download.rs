@@ -35,7 +35,8 @@ use crate::types::{
     PostDownloadPluginPayload,
 };
 use crate::utils::{
-    build_format_string, format_size, parse_progress, sanitize_output_path, CommandExt,
+    apply_audio_track_selection, build_format_string, format_size, parse_audio_track_selection,
+    parse_progress, sanitize_output_path, CommandExt,
 };
 
 pub static CANCEL_FLAG: AtomicBool = AtomicBool::new(false);
@@ -1440,6 +1441,10 @@ pub async fn download_video(
     video_codec: String,
     preferred_fps: Option<String>,
     audio_bitrate: String,
+    // Audio track language selection: "original" | "preferred" | "multi"
+    audio_track_mode: Option<String>,
+    // Comma-separated audio language codes in priority order, e.g. "vi,en"
+    audio_langs: Option<String>,
     playlist_limit: Option<u32>,
     subtitle_mode: String,
     subtitle_langs: String,
@@ -1546,8 +1551,16 @@ pub async fn download_video(
     let should_log_stderr = log_stderr.unwrap_or(true);
     let sanitized_path = sanitize_output_path(&output_path)
         .map_err(|e| BackendError::from_message(e).to_wire_string())?;
-    let format_string =
-        build_format_string(&quality, &format, &video_codec, preferred_fps.as_deref());
+    let audio_track_selection =
+        parse_audio_track_selection(audio_track_mode.as_deref(), audio_langs.as_deref())
+            .map_err(|e| BackendError::from_message(e).to_wire_string())?;
+    let is_audio_only_download =
+        quality == "audio" || matches!(format.as_str(), "mp3" | "m4a" | "opus");
+    let (format_string, use_audio_multistreams) = apply_audio_track_selection(
+        &build_format_string(&quality, &format, &video_codec, preferred_fps.as_deref()),
+        audio_track_selection.as_ref(),
+        is_audio_only_download,
+    );
     let number_playlist_items = number_playlist_items.unwrap_or(false);
     let number_queue_items = number_queue_items.unwrap_or(false);
     let filename_metadata_enabled = filename_metadata_enabled.unwrap_or(false);
@@ -1606,6 +1619,11 @@ pub async fn download_video(
     if has_filename_metadata {
         args.push("--output-na-placeholder".to_string());
         args.push("unknown".to_string());
+    }
+
+    if use_audio_multistreams {
+        // Keep every selected audio language as its own track in the merged file.
+        args.push("--audio-multistreams".to_string());
     }
 
     if split_embedded_chapters {

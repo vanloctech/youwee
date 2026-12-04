@@ -60,12 +60,15 @@ export function DownloadPage({ onNavigateToSettings }: DownloadPageProps) {
     updateSubtitleLangs,
     updateSubtitleEmbed,
     updateSubtitleFormat,
+    updateAudioTrackMode,
+    updateAudioLangs,
     updateLiveFromStart,
     updateSkipLive,
     cookieError,
     clearCookieError,
     retryFailedDownload,
     updateItemTimeRange,
+    updateItemAudioTracks,
     selectItemOutputFolder,
     renameCompletedItem,
   } = useDownload();
@@ -187,6 +190,8 @@ export function DownloadPage({ onNavigateToSettings }: DownloadPageProps) {
               onSubtitleLangsChange={updateSubtitleLangs}
               onSubtitleEmbedChange={updateSubtitleEmbed}
               onSubtitleFormatChange={updateSubtitleFormat}
+              onAudioTrackModeChange={updateAudioTrackMode}
+              onAudioLangsChange={updateAudioLangs}
               onLiveFromStartChange={updateLiveFromStart}
               onSkipLiveChange={updateSkipLive}
               onGoToSettings={onNavigateToSettings}
@@ -206,6 +211,7 @@ export function DownloadPage({ onNavigateToSettings }: DownloadPageProps) {
               currentPlaylistInfo={currentPlaylistInfo}
               onRemove={removeItem}
               onUpdateTimeRange={updateItemTimeRange}
+              onUpdateAudioTracks={updateItemAudioTracks}
               onSelectOutputFolder={selectItemOutputFolder}
               onRename={renameCompletedItem}
               onClearCompleted={clearCompleted}

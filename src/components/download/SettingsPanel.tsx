@@ -4,6 +4,7 @@ import {
   FolderOpen,
   HardDrive,
   Info,
+  Languages,
   ListVideo,
   Music,
   Radio,
@@ -13,6 +14,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FFmpegRequiredDialog } from '@/components/FFmpegRequiredDialog';
+import { AudioTrackPopoverContent } from '@/components/shared/AudioTrackPopoverContent';
 import { SubtitlePopoverContent } from '@/components/shared/SubtitlePopoverContent';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,8 +30,17 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  COMMON_AUDIO_LANGUAGE_CODES,
+  formatAudioTrackSummary,
+  getAudioLanguageName,
+  isAudioTrackSelectionActive,
+  toggleAudioLanguage,
+} from '@/lib/audio-tracks';
+import { MAX_AUDIO_LANGS } from '@/lib/download-settings';
 import type {
   AudioBitrate,
+  AudioTrackMode,
   DownloadSettings,
   Format,
   PreferredFps,
@@ -124,6 +135,9 @@ interface SettingsPanelProps {
   onSubtitleLangsChange: (langs: string[]) => void;
   onSubtitleEmbedChange: (embed: boolean) => void;
   onSubtitleFormatChange: (format: SubtitleFormat) => void;
+  // Audio track callbacks
+  onAudioTrackModeChange: (mode: AudioTrackMode) => void;
+  onAudioLangsChange: (langs: string[]) => void;
   // Live stream callback
   onLiveFromStartChange: (enabled: boolean) => void;
   onSkipLiveChange: (enabled: boolean) => void;
@@ -149,11 +163,13 @@ export function SettingsPanel({
   onSubtitleLangsChange,
   onSubtitleEmbedChange,
   onSubtitleFormatChange,
+  onAudioTrackModeChange,
+  onAudioLangsChange,
   onLiveFromStartChange,
   onSkipLiveChange,
   onGoToSettings,
 }: SettingsPanelProps) {
-  const { t } = useTranslation('download');
+  const { t, i18n } = useTranslation('download');
   const toast = useToast();
   const [showFfmpegDialog, setShowFfmpegDialog] = useState(false);
   const [pendingQuality, setPendingQuality] = useState<Quality | null>(null);
@@ -245,6 +261,18 @@ export function SettingsPanel({
     }
     setPendingQuality(null);
   };
+
+  // Multi-track needs a video container; audio-only downloads keep a single track.
+  const effectiveAudioTrackMode: AudioTrackMode =
+    isAudioOnly && settings.audioTrackMode === 'multi' ? 'preferred' : settings.audioTrackMode;
+  const audioTrackActive = isAudioTrackSelectionActive(
+    effectiveAudioTrackMode,
+    settings.audioLangs,
+  );
+  const audioLanguageCodes = [
+    ...COMMON_AUDIO_LANGUAGE_CODES,
+    ...settings.audioLangs.filter((code) => !COMMON_AUDIO_LANGUAGE_CODES.includes(code)),
+  ];
 
   const outputFolderName = settings.outputPath
     ? settings.outputPath.split('/').pop() || settings.outputPath
@@ -413,6 +441,89 @@ export function SettingsPanel({
                 checked: settings.subtitleEmbed,
                 onChange: onSubtitleEmbedChange,
               }}
+            />
+          </PopoverContent>
+        </Popover>
+
+        {/* Audio Track Language Popover */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              disabled={disabled}
+              title={
+                audioTrackActive
+                  ? `${t('settings.audioTrack')}: ${formatAudioTrackSummary(effectiveAudioTrackMode, settings.audioLangs)}`
+                  : `${t('settings.audioTrack')}: ${t('settings.audioTrackOriginal')}`
+              }
+              className={cn(
+                'h-9 px-2.5 rounded-md border text-xs flex items-center gap-1.5 transition-colors',
+                audioTrackActive
+                  ? 'bg-primary/10 border-primary/30 text-primary'
+                  : 'bg-card/50 border-border/50 text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Languages className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline max-w-[90px] truncate">
+                {audioTrackActive
+                  ? formatAudioTrackSummary(effectiveAudioTrackMode, settings.audioLangs)
+                  : t('settings.audioTrackShort')}
+              </span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 p-0" align="start" side="bottom" sideOffset={8}>
+            <AudioTrackPopoverContent
+              title={t('settings.audioTrack')}
+              modeLabel={t('settings.audioTrackMode')}
+              mode={effectiveAudioTrackMode}
+              modeOptions={[
+                {
+                  value: 'original',
+                  label: t('settings.audioTrackOriginal'),
+                  title: t('settings.audioTrackOriginalDesc'),
+                },
+                {
+                  value: 'preferred',
+                  label: t('settings.audioTrackPreferred'),
+                  title: t('settings.audioTrackPreferredDesc'),
+                },
+                {
+                  value: 'multi',
+                  label: t('settings.audioTrackMulti'),
+                  title: isAudioOnly
+                    ? t('settings.audioTrackMultiAudioOnly')
+                    : t('settings.audioTrackMultiDesc'),
+                  disabled: isAudioOnly,
+                },
+              ]}
+              onModeChange={onAudioTrackModeChange}
+              languageLabel={t('settings.audioTrackLanguages', { count: MAX_AUDIO_LANGS })}
+              languages={audioLanguageCodes.map((code) => ({
+                code,
+                label: getAudioLanguageName(code, i18n.language),
+              }))}
+              selectedLanguages={settings.audioLangs}
+              onToggleLanguage={(code) =>
+                onAudioLangsChange(toggleAudioLanguage(settings.audioLangs, code))
+              }
+              selectionText={
+                settings.audioLangs.length === 0
+                  ? t('settings.audioTrackSelectLanguage')
+                  : effectiveAudioTrackMode === 'multi'
+                    ? t('settings.audioTrackTracks', {
+                        langs: formatAudioTrackSummary('multi', settings.audioLangs),
+                      })
+                    : t('settings.audioTrackPriority', {
+                        langs: formatAudioTrackSummary('preferred', settings.audioLangs),
+                      })
+              }
+              hint={
+                effectiveAudioTrackMode === 'original'
+                  ? t('settings.audioTrackOriginalDesc')
+                  : effectiveAudioTrackMode === 'multi'
+                    ? `${t('settings.audioTrackMultiDesc')} ${t('settings.audioTrackHint')}`
+                    : `${t('settings.audioTrackPreferredDesc')} ${t('settings.audioTrackHint')}`
+              }
             />
           </PopoverContent>
         </Popover>

@@ -4,6 +4,7 @@ import {
   clampAutoRetryMaxAttempts,
 } from '@/lib/download-retry';
 import type {
+  AudioTrackMode,
   DownloadSettings,
   ExternalEnqueueOptions,
   FilenameMetadataField,
@@ -57,6 +58,34 @@ export function sanitizeFilenameMetadataFields(value: unknown): FilenameMetadata
   return fields;
 }
 
+/** Max audio languages accepted by the backend for one download. */
+export const MAX_AUDIO_LANGS = 4;
+
+const AUDIO_LANG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/;
+
+export function sanitizeAudioTrackMode(value: unknown): AudioTrackMode {
+  return value === 'preferred' || value === 'multi' ? value : 'original';
+}
+
+/** Returns a cleaned language list, or undefined when the value is not an array. */
+export function sanitizeAudioLangs(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  const langs: string[] = [];
+  for (const lang of value) {
+    if (
+      typeof lang === 'string' &&
+      lang.length <= 20 &&
+      AUDIO_LANG_PATTERN.test(lang) &&
+      !langs.some((existing) => existing.toLowerCase() === lang.toLowerCase())
+    ) {
+      langs.push(lang);
+    }
+  }
+  return langs.slice(0, MAX_AUDIO_LANGS);
+}
+
 export function sanitizeFilenameMetadataPosition(value: unknown): FilenameMetadataPosition {
   return value === 'suffix' ? 'suffix' : 'prefix';
 }
@@ -79,6 +108,8 @@ export function createDefaultDownloadSettings(saved: Partial<DownloadSettings>):
     subtitleLangs: saved.subtitleLangs || ['en', 'vi'],
     subtitleEmbed: saved.subtitleEmbed || false,
     subtitleFormat: saved.subtitleFormat || 'srt',
+    audioTrackMode: sanitizeAudioTrackMode(saved.audioTrackMode),
+    audioLangs: sanitizeAudioLangs(saved.audioLangs) ?? ['en'],
     useBunRuntime: saved.useBunRuntime || false,
     useActualPlayerJs: saved.useActualPlayerJs || false,
     embedMetadata: saved.embedMetadata !== false,
@@ -171,6 +202,8 @@ export function serializeDownloadSettings(settings: DownloadSettings): Partial<D
     subtitleLangs: settings.subtitleLangs,
     subtitleEmbed: settings.subtitleEmbed,
     subtitleFormat: settings.subtitleFormat,
+    audioTrackMode: settings.audioTrackMode,
+    audioLangs: settings.audioLangs,
     useBunRuntime: settings.useBunRuntime,
     useActualPlayerJs: settings.useActualPlayerJs,
     embedMetadata: settings.embedMetadata,
@@ -229,6 +262,8 @@ export function buildItemDownloadSettingsSnapshot(
     subtitleLangs: [...settings.subtitleLangs],
     subtitleEmbed: settings.subtitleEmbed,
     subtitleFormat: settings.subtitleFormat,
+    audioTrackMode: settings.audioTrackMode,
+    audioLangs: [...settings.audioLangs],
     liveFromStart: settings.liveFromStart,
     skipLive: settings.skipLive,
     numberPlaylistItems: settings.numberPlaylistItems,
