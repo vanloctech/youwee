@@ -211,6 +211,21 @@
       "originalBadge": "原始",
       "unavailable": "此视频没有"
     },
+    "subtitleTrack": {
+      "button": "字幕",
+      "loading": "正在加载字幕...",
+      "error": "无法加载字幕",
+      "retry": "重试",
+      "none": "此视频没有字幕。你仍可选择常用语言。",
+      "onlyAuto": "此视频只有自动生成的字幕。切换到“自动”即可选择。",
+      "autoBadge": "自动",
+      "translatedBadge": "机翻",
+      "showTranslated": "显示 {{count}} 个机翻字幕",
+      "hideTranslated": "隐藏机翻字幕",
+      "unavailable": "此视频没有",
+      "allLanguages": "未选择语言：将下载所有可用字幕",
+      "hint": "“手动”下载创作者上传的字幕，“自动”还包含自动生成的字幕。语言代码与此视频的字幕轨道完全对应。"
+    },
     "regenerateSummary": "重新生成摘要",
     "empty": {
       "title": "暂无视频",

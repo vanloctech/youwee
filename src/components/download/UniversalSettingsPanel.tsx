@@ -9,6 +9,7 @@ import {
   Settings2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SubtitleSettingsPopover } from '@/components/download/SubtitleSettingsPopover';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -23,7 +24,15 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/components/ui/toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import type { AudioBitrate, Format, PreferredFps, Quality, VideoCodec } from '@/lib/types';
+import type {
+  AudioBitrate,
+  Format,
+  PreferredFps,
+  Quality,
+  SubtitleFormat,
+  SubtitleMode,
+  VideoCodec,
+} from '@/lib/types';
 import type { UniversalSettings } from '@/lib/universal-settings';
 import { cn } from '@/lib/utils';
 
@@ -74,6 +83,10 @@ interface UniversalSettingsPanelProps {
   onSelectFolder: () => void;
   onLiveFromStartChange: (enabled: boolean) => void;
   onSkipLiveChange: (enabled: boolean) => void;
+  onSubtitleModeChange: (mode: SubtitleMode) => void;
+  onSubtitleLangsChange: (langs: string[]) => void;
+  onSubtitleEmbedChange: (embed: boolean) => void;
+  onSubtitleFormatChange: (format: SubtitleFormat) => void;
 }
 
 export function UniversalSettingsPanel({
@@ -89,6 +102,10 @@ export function UniversalSettingsPanel({
   onSelectFolder,
   onLiveFromStartChange,
   onSkipLiveChange,
+  onSubtitleModeChange,
+  onSubtitleLangsChange,
+  onSubtitleEmbedChange,
+  onSubtitleFormatChange,
 }: UniversalSettingsPanelProps) {
   const { t } = useTranslation('universal');
   const toast = useToast();
@@ -233,6 +250,20 @@ export function UniversalSettingsPanel({
           ))}
         </SelectContent>
       </Select>
+
+      {/* Subtitle Settings Popover */}
+      <SubtitleSettingsPopover
+        mode={settings.subtitleMode}
+        langs={settings.subtitleLangs}
+        embed={settings.subtitleEmbed}
+        format={settings.subtitleFormat}
+        disabled={disabled}
+        isAudioOnly={isAudioOnly}
+        onModeChange={onSubtitleModeChange}
+        onLangsChange={onSubtitleLangsChange}
+        onEmbedChange={onSubtitleEmbedChange}
+        onFormatChange={onSubtitleFormatChange}
+      />
 
       {/* Advanced Settings Popover */}
       <Popover>

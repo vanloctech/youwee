@@ -211,6 +211,21 @@
       "originalBadge": "Asl",
       "unavailable": "bu videoda yo‘q"
     },
+    "subtitleTrack": {
+      "button": "Subtitrlar",
+      "loading": "Subtitrlar yuklanmoqda...",
+      "error": "Subtitrlarni yuklab bo‘lmadi",
+      "retry": "Qayta urinish",
+      "none": "Bu videoda subtitr yo‘q. Baribir keng tarqalgan tillarni tanlashingiz mumkin.",
+      "onlyAuto": "Bu videoda faqat avtomatik subtitrlar bor. Ularni tanlash uchun Avtomatikka o‘ting.",
+      "autoBadge": "Avto",
+      "translatedBadge": "Tarjima",
+      "showTranslated": "{{count}} ta avtomatik tarjimani ko‘rsatish",
+      "hideTranslated": "Avtomatik tarjimalarni yashirish",
+      "unavailable": "bu videoda yo‘q",
+      "allLanguages": "Til tanlanmagan: mavjud barcha subtitrlar yuklab olinadi",
+      "hint": "Qo'llanma rejimi muallif yuklagan subtitrlarni yuklab oladi. Avtomatik rejimi avtomatik yaratilgan subtitrlarni ham qo‘shadi. Kodlar ushbu video treklariga mos keladi."
+    },
     "regenerateSummary": "Xulosani qayta yaratish",
     "empty": {
       "title": "Hozircha video yo‘q",

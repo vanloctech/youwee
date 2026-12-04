@@ -16,17 +16,19 @@ import {
   RefreshCw,
   Scissors,
   Sparkles,
+  Subtitles,
   X,
   XCircle,
 } from 'lucide-react';
 import { type ChangeEvent, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { QueueItemSubtitleButton } from '@/components/download/QueueItemSubtitleButton';
 import { SchedulePopover } from '@/components/download/SchedulePopover';
 import { SimpleMarkdown } from '@/components/ui/simple-markdown';
 import { useAI } from '@/contexts/AIContext';
 import type { ScheduleConfig } from '@/hooks/useSchedule';
 import { openFileLocation } from '@/lib/open-file-location';
-import type { DownloadItem, ItemUniversalSettings } from '@/lib/types';
+import type { DownloadItem, ItemUniversalSettings, SubtitleMode } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { SourceBadge } from './SourceBadge';
 import { ThumbnailCompletedBadge, ThumbnailFailedBadge } from './ThumbnailStatusBadge';
@@ -110,6 +112,7 @@ interface UniversalQueueItemProps {
   disabled?: boolean;
   onRemove: (id: string) => void;
   onUpdateTimeRange: (id: string, start?: string, end?: string) => void;
+  onUpdateSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
   onSelectOutputFolder: (id: string) => Promise<void>;
   onRename: (id: string, newName: string) => Promise<void>;
   onScheduleUpcomingLive?: (config: ScheduleConfig) => void;
@@ -121,6 +124,7 @@ export function UniversalQueueItem({
   disabled,
   onRemove,
   onUpdateTimeRange,
+  onUpdateSubtitles,
   onSelectOutputFolder,
   onRename,
   onScheduleUpcomingLive,
@@ -168,6 +172,13 @@ export function UniversalQueueItem({
   const itemSettings = item.settings as ItemUniversalSettings | undefined;
 
   const hasTimeRange = !!(itemSettings?.timeRangeStart && itemSettings?.timeRangeEnd);
+  const itemIsAudioOnly =
+    itemSettings?.quality === 'audio' ||
+    ['mp3', 'm4a', 'opus'].includes(itemSettings?.format ?? '');
+  const itemSubtitleMode: SubtitleMode = itemIsAudioOnly
+    ? 'off'
+    : (itemSettings?.subtitleMode ?? 'off');
+  const itemSubtitleLangs = itemSettings?.subtitleLangs ?? [];
   const outputPath = itemSettings?.outputPath ?? '';
   const outputFolderName = outputPath ? getFolderName(outputPath) : '';
 
@@ -486,6 +497,16 @@ export function UniversalQueueItem({
             </span>
           )}
 
+          {/* Subtitle info badge (read-only, shown when not pending) */}
+          {!isPending && itemSubtitleMode !== 'off' && (
+            <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 font-medium">
+              <Subtitles className="w-3 h-3" />
+              {itemSubtitleLangs.length > 0
+                ? itemSubtitleLangs.map((lang) => lang.toUpperCase()).join(', ')
+                : 'CC'}
+            </span>
+          )}
+
           {/* Completed Info: Resolution, Size, Format */}
           {isCompleted && (
             <>
@@ -584,6 +605,19 @@ export function UniversalQueueItem({
                   ? `${itemSettings.timeRangeStart}-${itemSettings.timeRangeEnd}`
                   : t('queue.timeRange.title')}
               </button>
+            )}
+
+            {/* Subtitle track button (only when pending, not for audio-only downloads) */}
+            {isPending && itemSettings && !itemIsAudioOnly && (
+              <QueueItemSubtitleButton
+                itemId={item.id}
+                url={item.url}
+                mode={itemSubtitleMode}
+                langs={itemSubtitleLangs}
+                isPlaylist={item.isPlaylist}
+                disabled={disabled}
+                onUpdateSubtitles={onUpdateSubtitles}
+              />
             )}
 
             {/* AI Summarize Button */}

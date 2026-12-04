@@ -211,6 +211,21 @@
       "originalBadge": "Gốc",
       "unavailable": "video không có"
     },
+    "subtitleTrack": {
+      "button": "Phụ đề",
+      "loading": "Đang tải danh sách phụ đề...",
+      "error": "Không tải được danh sách phụ đề",
+      "retry": "Thử lại",
+      "none": "Video này không có phụ đề. Bạn vẫn có thể chọn các ngôn ngữ phổ biến.",
+      "onlyAuto": "Video này chỉ có phụ đề tự động. Chuyển sang Tự động để chọn.",
+      "autoBadge": "Tự động",
+      "translatedBadge": "Dịch máy",
+      "showTranslated": "Hiện {{count}} phụ đề dịch máy",
+      "hideTranslated": "Ẩn phụ đề dịch máy",
+      "unavailable": "video này không có",
+      "allLanguages": "Chưa chọn ngôn ngữ: tải mọi phụ đề có sẵn",
+      "hint": "Thủ công tải phụ đề do người đăng tải lên. Tự động có thêm phụ đề tạo tự động. Mã ngôn ngữ khớp đúng với các track của video này."
+    },
     "regenerateSummary": "Tạo lại tóm tắt",
     "empty": {
       "title": "Chưa có video",

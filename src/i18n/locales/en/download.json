@@ -211,6 +211,21 @@
       "originalBadge": "Original",
       "unavailable": "not in this video"
     },
+    "subtitleTrack": {
+      "button": "Subtitles",
+      "loading": "Loading subtitles...",
+      "error": "Couldn't load subtitles",
+      "retry": "Retry",
+      "none": "This video has no subtitles. You can still pick common languages.",
+      "onlyAuto": "This video only has auto-generated captions. Switch to Auto to pick them.",
+      "autoBadge": "Auto",
+      "translatedBadge": "Translated",
+      "showTranslated": "Show {{count}} auto-translated",
+      "hideTranslated": "Hide auto-translated",
+      "unavailable": "not in this video",
+      "allLanguages": "No language selected: every available subtitle is downloaded",
+      "hint": "Manual downloads subtitles uploaded by the creator. Auto also includes auto-generated captions. Codes match this video's own tracks."
+    },
     "regenerateSummary": "Regenerate summary",
     "empty": {
       "title": "No videos yet",

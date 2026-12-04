@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { ScheduleConfig } from '@/hooks/useSchedule';
-import type { AudioTrackMode, DownloadItem } from '@/lib/types';
+import type { AudioTrackMode, DownloadItem, SubtitleMode } from '@/lib/types';
 import { QueueItem } from './QueueItem';
 import {
   filterQueueItems,
@@ -29,6 +29,7 @@ interface QueueListProps {
   onRemove: (id: string) => void;
   onUpdateTimeRange: (id: string, start?: string, end?: string) => void;
   onUpdateAudioTracks: (id: string, mode: AudioTrackMode, langs: string[]) => void;
+  onUpdateSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
   onSelectOutputFolder: (id: string) => Promise<void>;
   onRename: (id: string, newName: string) => Promise<void>;
   onClearCompleted: () => void;
@@ -44,6 +45,7 @@ export function QueueList({
   onRemove,
   onUpdateTimeRange,
   onUpdateAudioTracks,
+  onUpdateSubtitles,
   onSelectOutputFolder,
   onRename,
   onClearCompleted,
@@ -150,6 +152,7 @@ export function QueueList({
                   onRemove={onRemove}
                   onUpdateTimeRange={onUpdateTimeRange}
                   onUpdateAudioTracks={onUpdateAudioTracks}
+                  onUpdateSubtitles={onUpdateSubtitles}
                   onSelectOutputFolder={onSelectOutputFolder}
                   onRename={onRename}
                   onScheduleUpcomingLive={onScheduleUpcomingLive}

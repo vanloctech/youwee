@@ -146,6 +146,10 @@ export interface ItemUniversalSettings {
   timeRangeEnd?: string;
   liveFromStart?: boolean;
   skipLive?: boolean;
+  subtitleMode?: SubtitleMode;
+  subtitleLangs?: string[];
+  subtitleEmbed?: boolean;
+  subtitleFormat?: SubtitleFormat;
   numberQueueItems?: boolean;
   filenameMetadataEnabled?: boolean;
   filenameMetadataFields?: FilenameMetadataField[];
@@ -849,10 +853,20 @@ export interface AudioTrackInfo {
   is_original: boolean;
 }
 
+export type SubtitleTrackKind = 'manual' | 'auto' | 'translated';
+
+export interface SubtitleTrackInfo {
+  /** Exact code for yt-dlp `--sub-langs`, e.g. "zh-TW" or "en-orig". */
+  language: string;
+  name?: string | null;
+  kind: SubtitleTrackKind;
+}
+
 export interface VideoInfoResponse {
   info: VideoInfo;
   formats: FormatOption[];
   audio_tracks?: AudioTrackInfo[];
+  subtitle_tracks?: SubtitleTrackInfo[];
 }
 
 export interface PlaylistInfo {

@@ -211,6 +211,21 @@
       "originalBadge": "Original",
       "unavailable": "absent de cette vidéo"
     },
+    "subtitleTrack": {
+      "button": "Sous-titres",
+      "loading": "Chargement des sous-titres...",
+      "error": "Impossible de charger les sous-titres",
+      "retry": "Réessayer",
+      "none": "Cette vidéo n'a pas de sous-titres. Vous pouvez quand même choisir des langues courantes.",
+      "onlyAuto": "Cette vidéo n'a que des sous-titres générés automatiquement. Passez en Auto pour les choisir.",
+      "autoBadge": "Auto",
+      "translatedBadge": "Traduit",
+      "showTranslated": "Afficher {{count}} traductions automatiques",
+      "hideTranslated": "Masquer les traductions automatiques",
+      "unavailable": "absent de cette vidéo",
+      "allLanguages": "Aucune langue choisie : tous les sous-titres disponibles sont téléchargés",
+      "hint": "Manuel télécharge les sous-titres ajoutés par le créateur. Auto inclut aussi les sous-titres générés automatiquement. Les codes correspondent aux pistes de cette vidéo."
+    },
     "regenerateSummary": "Régénérer le résumé",
     "empty": {
       "title": "Aucune vidéo",

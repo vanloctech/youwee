@@ -4,8 +4,8 @@ use crate::services::{
     run_ytdlp_json_with_cookies, run_ytdlp_with_stderr, run_ytdlp_with_stderr_and_cookies,
 };
 use crate::types::{
-    AudioTrackInfo, BackendError, FormatOption, PlaylistVideoEntry, SubtitleInfo, VideoInfo,
-    VideoInfoResponse,
+    AudioTrackInfo, BackendError, FormatOption, PlaylistVideoEntry, SubtitleInfo,
+    SubtitleTrackInfo, SubtitleTrackKind, VideoInfo, VideoInfoResponse,
 };
 use crate::utils::{normalize_url, validate_url};
 use std::time::Duration;
@@ -1022,6 +1022,7 @@ pub async fn get_video_basic_info(
         info,
         formats: Vec::new(),
         audio_tracks: Vec::new(),
+        subtitle_tracks: Vec::new(),
     })
 }
 
@@ -1098,6 +1099,134 @@ fn extract_audio_tracks(formats: &[serde_json::Value]) -> Vec<AudioTrackInfo> {
         })
     });
     tracks
+}
+
+/// Subtitle keys that are not real subtitle languages (chat replays, danmaku).
+const NON_LANGUAGE_SUBTITLE_KEYS: &[&str] = &["live_chat", "rechat", "danmaku", "comments"];
+
+/// Collect subtitle languages from yt-dlp's `subtitles` and `automatic_captions` maps.
+/// Each language appears once with its most preferred kind (manual > auto > translated).
+fn extract_subtitle_tracks(json: &serde_json::Value) -> Vec<SubtitleTrackInfo> {
+    let mut tracks: Vec<SubtitleTrackInfo> = Vec::new();
+
+    let mut collect = |map: Option<&serde_json::Value>, is_auto: bool| {
+        let Some(map) = map.and_then(|v| v.as_object()) else {
+            return;
+        };
+        for (language, entries) in map {
+            if language.is_empty()
+                || NON_LANGUAGE_SUBTITLE_KEYS.contains(&language.to_ascii_lowercase().as_str())
+            {
+                continue;
+            }
+            let entries = entries.as_array().map(Vec::as_slice).unwrap_or_default();
+            if entries.is_empty() {
+                continue;
+            }
+            let kind = if !is_auto {
+                SubtitleTrackKind::Manual
+            } else if entries.iter().any(|entry| {
+                entry
+                    .get("url")
+                    .and_then(|v| v.as_str())
+                    .is_some_and(|url| url.contains("tlang="))
+            }) {
+                SubtitleTrackKind::Translated
+            } else {
+                SubtitleTrackKind::Auto
+            };
+            let name = entries
+                .iter()
+                .find_map(|entry| entry.get("name").and_then(|v| v.as_str()))
+                .map(str::trim)
+                .filter(|name| !name.is_empty())
+                .map(str::to_string);
+
+            match tracks.iter_mut().find(|track| track.language == *language) {
+                Some(existing) => {
+                    if kind < existing.kind {
+                        existing.kind = kind;
+                    }
+                    if existing.name.is_none() {
+                        existing.name = name;
+                    }
+                }
+                None => tracks.push(SubtitleTrackInfo {
+                    language: language.clone(),
+                    name,
+                    kind,
+                }),
+            }
+        }
+    };
+
+    collect(json.get("subtitles"), false);
+    collect(json.get("automatic_captions"), true);
+
+    tracks.sort_by(|a, b| {
+        a.kind.cmp(&b.kind).then_with(|| {
+            a.name
+                .as_deref()
+                .unwrap_or(&a.language)
+                .cmp(b.name.as_deref().unwrap_or(&b.language))
+        })
+    });
+    tracks
+}
+
+#[cfg(test)]
+mod subtitle_track_info_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn merges_manual_and_auto_captions_by_language() {
+        let info = json!({
+            "subtitles": {
+                "zh-TW": [{"ext": "vtt", "url": "https://x/zh", "name": "Chinese (Taiwan)"}],
+                "en": [{"ext": "vtt", "url": "https://x/en", "name": "English"}],
+                "live_chat": [{"ext": "json", "url": "https://x/chat"}]
+            },
+            "automatic_captions": {
+                "en": [{"ext": "vtt", "url": "https://x/a?lang=en"}],
+                "en-orig": [{"ext": "vtt", "url": "https://x/a?lang=en", "name": "English (Original)"}],
+                "vi": [{"ext": "vtt", "url": "https://x/a?lang=en&tlang=vi", "name": "Vietnamese"}],
+                "ja": []
+            }
+        });
+
+        let tracks = extract_subtitle_tracks(&info);
+        assert_eq!(
+            tracks,
+            vec![
+                SubtitleTrackInfo {
+                    language: "zh-TW".into(),
+                    name: Some("Chinese (Taiwan)".into()),
+                    kind: SubtitleTrackKind::Manual
+                },
+                SubtitleTrackInfo {
+                    language: "en".into(),
+                    name: Some("English".into()),
+                    kind: SubtitleTrackKind::Manual
+                },
+                SubtitleTrackInfo {
+                    language: "en-orig".into(),
+                    name: Some("English (Original)".into()),
+                    kind: SubtitleTrackKind::Auto
+                },
+                SubtitleTrackInfo {
+                    language: "vi".into(),
+                    name: Some("Vietnamese".into()),
+                    kind: SubtitleTrackKind::Translated
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn missing_subtitle_maps_give_no_tracks() {
+        assert!(extract_subtitle_tracks(&json!({"title": "x"})).is_empty());
+    }
 }
 
 #[cfg(test)]
@@ -1355,11 +1484,13 @@ pub async fn get_video_info(
         .and_then(|v| v.as_array())
         .map(|formats| extract_audio_tracks(formats))
         .unwrap_or_default();
+    let subtitle_tracks = extract_subtitle_tracks(&json);
 
     Ok(VideoInfoResponse {
         info,
         formats,
         audio_tracks,
+        subtitle_tracks,
     })
 }
 
