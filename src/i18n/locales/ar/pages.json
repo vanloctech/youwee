@@ -319,6 +319,20 @@
       "deleteCancel": "إلغاء",
       "split": "تقسيم"
     },
+    "selection": {
+      "select": "تحديد",
+      "selectAll": "تحديد الكل ({{count}})",
+      "selected": "تم تحديد {{count}}",
+      "delete": "حذف ({{count}})",
+      "done": "تم",
+      "deleteTitle": "إزالة {{count}} عنصر من المكتبة؟",
+      "deleteConfirm": "ستتم إزالة العناصر المحددة من المكتبة. تبقى الملفات المنزّلة على القرص.",
+      "deleteWithFilesConfirm": "ستتم إزالة العناصر المحددة من المكتبة وحذف {{count}} ملف وسائط من القرص. لا يمكن التراجع عن ذلك.",
+      "deleteWithFiles": "حذف ملفات الوسائط أيضًا ({{count}})",
+      "deletedCount": "تمت إزالة {{count}} عنصر من المكتبة",
+      "fileErrors": "تم الاحتفاظ بـ {{count}} عنصر لأنه تعذّر حذف ملفاتها (مثل مجلدات المعرض).",
+      "deleteFailed": "تعذّر حذف العناصر المحددة"
+    },
     "collections": {
       "title": "المجموعات",
       "manage": "إدارة المجموعات",

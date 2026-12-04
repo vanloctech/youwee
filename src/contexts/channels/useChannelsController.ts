@@ -325,6 +325,8 @@ export function useChannelsController(): ChannelsContextType {
   const [videoStates, setVideoStates] = useState<Map<string, VideoDownloadState>>(new Map());
   // Map downloadId -> { videoId, channelUrl } (to match progress events back to videos and update DB)
   const downloadIdMapRef = useRef<Map<string, { videoId: string; channelUrl: string }>>(new Map());
+  // Set by Stop so the queue doesn't move on to the next video.
+  const stopRequestedRef = useRef(false);
 
   // Output folder
   const [outputPath, setOutputPath] = useState(() => {
@@ -906,6 +908,7 @@ export function useChannelsController(): ChannelsContextType {
         downloadId: `channel-${video.id}-${Date.now()}-${createClientId()}`,
       }));
 
+      stopRequestedRef.current = false;
       setIsDownloading(true);
 
       // Mark all selected as pending
@@ -1019,6 +1022,15 @@ export function useChannelsController(): ChannelsContextType {
             },
           });
         } catch (error) {
+          if (stopRequestedRef.current) {
+            // Stopped by the user: back to not downloaded instead of "failed".
+            setVideoStates((prev) => {
+              const next = new Map(prev);
+              next.delete(video.id);
+              return next;
+            });
+            return;
+          }
           const msg = localizeUnknownError(error);
           console.error(`Failed to download ${video.title}:`, error);
           setVideoStates((prev) => {
@@ -1035,6 +1047,15 @@ export function useChannelsController(): ChannelsContextType {
         const running: Promise<void>[] = [];
 
         while (queue.length > 0 || running.length > 0) {
+          if (stopRequestedRef.current && queue.length > 0) {
+            // Stop pressed: drop the videos that haven't started yet.
+            const skipped = queue.splice(0);
+            setVideoStates((prev) => {
+              const next = new Map(prev);
+              for (const { video } of skipped) next.delete(video.id);
+              return next;
+            });
+          }
           // Fill up to maxConcurrent slots
           while (running.length < maxConcurrent && queue.length > 0) {
             const queuedDownload = queue.shift();
@@ -1067,6 +1088,7 @@ export function useChannelsController(): ChannelsContextType {
 
   // Stop all downloads
   const stopDownload = useCallback(async () => {
+    stopRequestedRef.current = true;
     try {
       await stopDownloadCommand();
     } catch (error) {

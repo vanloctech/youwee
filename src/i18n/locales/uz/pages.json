@@ -322,6 +322,20 @@
       "deleteCancel": "Bekor qilish",
       "split": "Split"
     },
+    "selection": {
+      "select": "Tanlash",
+      "selectAll": "Hammasini tanlash ({{count}})",
+      "selected": "{{count}} ta tanlandi",
+      "delete": "O'chirish ({{count}})",
+      "done": "Tayyor",
+      "deleteTitle": "{{count}} ta element Kutubxonadan olib tashlansinmi?",
+      "deleteConfirm": "Tanlangan elementlar Kutubxonadan olib tashlanadi. Yuklab olingan fayllar diskda qoladi.",
+      "deleteWithFilesConfirm": "Tanlangan elementlar Kutubxonadan olib tashlanadi va {{count}} ta media fayl diskdan o'chiriladi. Buni bekor qilib bo'lmaydi.",
+      "deleteWithFiles": "Media fayllarni ham o'chirish ({{count}})",
+      "deletedCount": "{{count}} ta element Kutubxonadan olib tashlandi",
+      "fileErrors": "{{count}} ta element saqlab qolindi, chunki ularning fayllarini o'chirib bo'lmadi (masalan, galereya jildlari).",
+      "deleteFailed": "Tanlangan elementlarni o'chirib bo'lmadi"
+    },
     "collections": {
       "title": "To'plamlar",
       "manage": "To'plamlarni boshqarish",

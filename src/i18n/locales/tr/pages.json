@@ -322,6 +322,20 @@
       "deleteCancel": "İptal",
       "split": "Bölmek"
     },
+    "selection": {
+      "select": "Seç",
+      "selectAll": "Tümünü seç ({{count}})",
+      "selected": "{{count}} seçildi",
+      "delete": "Sil ({{count}})",
+      "done": "Bitti",
+      "deleteTitle": "{{count}} öğe Kitaplıktan kaldırılsın mı?",
+      "deleteConfirm": "Seçilen öğeler Kitaplıktan kaldırılacak. İndirilen dosyalar diskte kalır.",
+      "deleteWithFilesConfirm": "Seçilen öğeler Kitaplıktan kaldırılacak ve {{count}} medya dosyası diskten silinecek. Bu işlem geri alınamaz.",
+      "deleteWithFiles": "Medya dosyalarını da sil ({{count}})",
+      "deletedCount": "{{count}} öğe Kitaplıktan kaldırıldı",
+      "fileErrors": "Dosyaları silinemediği için {{count}} öğe tutuldu (örneğin galeri klasörleri).",
+      "deleteFailed": "Seçilen öğeler silinemedi"
+    },
     "collections": {
       "title": "Koleksiyonlar",
       "manage": "Koleksiyonları yönet",

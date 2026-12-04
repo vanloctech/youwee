@@ -322,6 +322,20 @@
       "deleteCancel": "Cancel",
       "split": "Split"
     },
+    "selection": {
+      "select": "Select",
+      "selectAll": "Select all ({{count}})",
+      "selected": "{{count}} selected",
+      "delete": "Delete ({{count}})",
+      "done": "Done",
+      "deleteTitle": "Remove {{count}} items from Library?",
+      "deleteConfirm": "The selected items will be removed from Library. Downloaded files stay on disk.",
+      "deleteWithFilesConfirm": "The selected items will be removed from Library and {{count}} media files will be deleted from disk. This can't be undone.",
+      "deleteWithFiles": "Delete media files too ({{count}})",
+      "deletedCount": "Removed {{count}} items from Library",
+      "fileErrors": "{{count}} items were kept because their files couldn't be deleted (for example, gallery folders).",
+      "deleteFailed": "Couldn't delete the selected items"
+    },
     "collections": {
       "title": "Collections",
       "manage": "Manage collections",

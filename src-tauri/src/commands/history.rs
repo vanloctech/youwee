@@ -86,6 +86,46 @@ pub fn delete_history(id: String, delete_file: Option<bool>) -> Result<(), Strin
     delete_history_from_db(id)
 }
 
+#[derive(serde::Serialize)]
+pub struct DeleteHistoryEntriesResult {
+    /// Library entries removed
+    pub deleted: usize,
+    /// Entries kept because their media file couldn't be deleted
+    pub file_errors: usize,
+}
+
+/// Removes several Library entries at once. With `delete_files`, an entry whose media file
+/// can't be deleted (e.g. a gallery folder) is kept and counted in `file_errors`.
+#[tauri::command]
+pub fn delete_history_entries(
+    ids: Vec<String>,
+    delete_files: Option<bool>,
+) -> Result<DeleteHistoryEntriesResult, String> {
+    let delete_files = delete_files.unwrap_or(false);
+    let entries = if delete_files {
+        get_history_entries_by_ids_from_db(ids.clone())?
+    } else {
+        Vec::new()
+    };
+    let mut result = DeleteHistoryEntriesResult {
+        deleted: 0,
+        file_errors: 0,
+    };
+    for id in ids {
+        if delete_files {
+            if let Some(entry) = entries.iter().find(|entry| entry.id == id) {
+                if delete_history_media_file(&entry.filepath).is_err() {
+                    result.file_errors += 1;
+                    continue;
+                }
+            }
+        }
+        delete_history_from_db(id)?;
+        result.deleted += 1;
+    }
+    Ok(result)
+}
+
 fn delete_history_media_file(filepath: &str) -> Result<(), String> {
     let trimmed = filepath.trim();
     if trimmed.is_empty() {

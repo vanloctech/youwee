@@ -322,6 +322,20 @@
       "deleteCancel": "Anulează",
       "split": "Split"
     },
+    "selection": {
+      "select": "Selectează",
+      "selectAll": "Selectează tot ({{count}})",
+      "selected": "{{count}} selectate",
+      "delete": "Șterge ({{count}})",
+      "done": "Gata",
+      "deleteTitle": "Elimini {{count}} elemente din Bibliotecă?",
+      "deleteConfirm": "Elementele selectate vor fi eliminate din Bibliotecă. Fișierele descărcate rămân pe disc.",
+      "deleteWithFilesConfirm": "Elementele selectate vor fi eliminate din Bibliotecă și {{count}} fișiere media vor fi șterse de pe disc. Acțiunea nu poate fi anulată.",
+      "deleteWithFiles": "Șterge și fișierele media ({{count}})",
+      "deletedCount": "Au fost eliminate {{count}} elemente din Bibliotecă",
+      "fileErrors": "{{count}} elemente au fost păstrate deoarece fișierele lor nu au putut fi șterse (de exemplu, dosare de galerie).",
+      "deleteFailed": "Elementele selectate nu au putut fi șterse"
+    },
     "collections": {
       "title": "Colecții",
       "manage": "Gestionați colecțiile",

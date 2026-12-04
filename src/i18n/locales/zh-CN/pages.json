@@ -322,6 +322,20 @@
       "deleteCancel": "取消",
       "split": "拆分"
     },
+    "selection": {
+      "select": "选择",
+      "selectAll": "全选 ({{count}})",
+      "selected": "已选 {{count}} 项",
+      "delete": "删除 ({{count}})",
+      "done": "完成",
+      "deleteTitle": "从媒体库移除 {{count}} 项？",
+      "deleteConfirm": "所选项目将从媒体库移除，已下载的文件会保留在磁盘上。",
+      "deleteWithFilesConfirm": "所选项目将从媒体库移除，并从磁盘删除 {{count}} 个媒体文件。此操作无法撤销。",
+      "deleteWithFiles": "同时删除媒体文件 ({{count}})",
+      "deletedCount": "已从媒体库移除 {{count}} 项",
+      "fileErrors": "有 {{count}} 项因文件无法删除而被保留（例如图库文件夹）。",
+      "deleteFailed": "无法删除所选项目"
+    },
     "collections": {
       "title": "合集",
       "manage": "管理合集",

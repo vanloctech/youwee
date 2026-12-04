@@ -386,6 +386,7 @@ pub fn run() {
             commands::get_history_entries_by_ids,
             commands::find_duplicate_downloads,
             commands::delete_history,
+            commands::delete_history_entries,
             commands::clear_history,
             commands::get_history_count,
             commands::get_tags,

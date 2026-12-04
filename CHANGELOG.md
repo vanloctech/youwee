@@ -11,11 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Audio track language** - Choose which audio language to download for videos with multiple dubbed tracks, from a new Audio button next to CC in the YouTube quick settings: keep the Original track, use the first available language from your Preferred list, or keep several languages as separate tracks in one file (Multi-track). Each pending queue item also has an Audio track button that lists the languages that video actually has, so you can override the choice per video. When a video doesn't have the selected language, the original audio is downloaded
 - **Per-video subtitle picker** - Each pending queue item now has a Subtitles button that lists the subtitle tracks the video actually has (uploaded, auto-generated and auto-translated), so you can pick exact languages such as `zh-TW` or `en-US` for that video instead of the fixed list in CC
 - **Subtitles on the Universal page** - The Universal page now has the same CC subtitle setting as the YouTube page, plus the per-video Subtitles button, so subtitles can be downloaded from other sites too
+- **Select multiple Library items** - The Library now has a Select button: tick items one by one or use Select all, then remove them all at once, optionally deleting their media files too
 
 ### Fixed
 - **Safari cookies** - Using Safari as the cookie browser no longer fails with "custom safari cookies database not found". Youwee was passing a profile name left over from another browser (`safari:Default`), which yt-dlp reads as a cookie file path. Safari now always uses its default cookie store, and switching browsers resets the profile so the new browser picks its own
 - **Gallery re-downloads** - A gallery link (such as a profile) can now be downloaded again: files already in the folder are skipped and only new or deleted files are fetched. Before, Youwee kept a permanent list of downloaded files, so a profile was skipped completely even after its folder was deleted. Completed Gallery items now have a Download again button and show how many files were new or already downloaded, and adding the same link again no longer asks about a duplicate
 - **Gallery in Library** - A gallery download now shows in the Library as one entry per link, named after its folder (e.g. `instagram/username`) with the real size instead of "Unknown". Open folder goes to that folder, and Re-download from the Library uses gallery-dl instead of yt-dlp
+- **Stop in Channels** - Stop download on the Channels page now stops the whole queue. Before, only the current video stopped (marked as failed) and the next selected videos kept downloading. Stopped videos go back to not downloaded
+- **Partial files after stopping** - Stopping downloads now removes the partial files yt-dlp leaves behind (`.part`, `.ytdl`, fragments and unmerged video/audio streams) from the download folder
 
 ## [0.21.0] - 2026-11-13
 

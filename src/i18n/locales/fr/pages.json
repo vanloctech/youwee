@@ -319,6 +319,20 @@
       "deleteCancel": "Annuler",
       "split": "Découper"
     },
+    "selection": {
+      "select": "Sélectionner",
+      "selectAll": "Tout sélectionner ({{count}})",
+      "selected": "{{count}} sélectionné(s)",
+      "delete": "Supprimer ({{count}})",
+      "done": "Terminé",
+      "deleteTitle": "Retirer {{count}} éléments de la Bibliothèque ?",
+      "deleteConfirm": "Les éléments sélectionnés seront retirés de la Bibliothèque. Les fichiers téléchargés restent sur le disque.",
+      "deleteWithFilesConfirm": "Les éléments sélectionnés seront retirés de la Bibliothèque et {{count}} fichiers multimédias seront supprimés du disque. Action irréversible.",
+      "deleteWithFiles": "Supprimer aussi les fichiers ({{count}})",
+      "deletedCount": "{{count}} éléments retirés de la Bibliothèque",
+      "fileErrors": "{{count}} éléments ont été conservés car leurs fichiers n'ont pas pu être supprimés (par exemple, des dossiers de galerie).",
+      "deleteFailed": "Impossible de supprimer les éléments sélectionnés"
+    },
     "collections": {
       "title": "Collections",
       "manage": "Gérer les collections",
