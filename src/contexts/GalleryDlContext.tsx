@@ -6,7 +6,6 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { usePersistedDownloadQueue } from '@/hooks/usePersistedDownloadQueue';
 import { extractBackendError, localizeBackendError } from '@/lib/backend-error';
 import { createClientId } from '@/lib/client-id';
-import { buildDownloadDuplicateIdentity } from '@/lib/download-duplicates';
 import {
   AUTO_RETRY_LIMITS,
   clampAutoRetryDelaySeconds,
@@ -35,6 +34,8 @@ interface GalleryDlSettings {
 interface GalleryDownloadResult {
   filepath: string;
   history_id?: string | null;
+  downloaded_count?: number;
+  skipped_count?: number;
 }
 
 export interface GalleryDlContextType {
@@ -48,6 +49,7 @@ export interface GalleryDlContextType {
   importFromClipboard: () => Promise<number>;
   selectOutputFolder: () => Promise<void>;
   removeItem: (id: string) => void;
+  redownloadItem: (id: string) => void;
   clearAll: () => void;
   clearCompleted: () => void;
   startDownload: () => Promise<void>;
@@ -101,6 +103,19 @@ function buildExtractor(url: string): string | undefined {
   }
 }
 
+function resetForRedownload(item: DownloadItem): DownloadItem {
+  return {
+    ...item,
+    status: 'pending',
+    progress: 0,
+    speed: '',
+    eta: '',
+    error: undefined,
+    retryState: undefined,
+    galleryStats: undefined,
+  };
+}
+
 export function GalleryDlProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<DownloadItem[]>([]);
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
@@ -125,7 +140,7 @@ export function GalleryDlProvider({ children }: { children: ReactNode }) {
   const itemsRef = useRef<DownloadItem[]>([]);
   const settingsRef = useRef<GalleryDlSettings>(settings);
   const focusClearTimerRef = useRef<number | null>(null);
-  const { settings: downloadSettings, filterDownloadedDuplicateCandidates } = useDownload();
+  const { settings: downloadSettings } = useDownload();
 
   usePersistedDownloadQueue({
     queueKind: 'gallery',
@@ -194,43 +209,43 @@ export function GalleryDlProvider({ children }: { children: ReactNode }) {
       const urls = parseUniversalUrls(text);
       if (urls.length === 0) return 0;
 
+      // No Library duplicate prompt here: gallery-dl skips files that already exist on disk,
+      // so adding a link again only fetches new or deleted files (e.g. new posts on a profile).
       const currentItems = itemsRef.current;
-      const candidates = urls
+      const requeueIds = new Set(
+        currentItems
+          .filter((item) => item.status === 'completed' && urls.includes(item.url))
+          .map((item) => item.id),
+      );
+      const newItems: DownloadItem[] = urls
         .filter((url) => !currentItems.some((item) => item.url === url))
         .map((url) => ({
+          id: createClientId(),
           url,
           title: buildItemTitle(url),
-          thumbnail: undefined,
-          duplicateIdentity: buildDownloadDuplicateIdentity(url),
+          status: 'pending' as const,
+          progress: 0,
+          speed: '',
+          eta: '',
+          extractor: buildExtractor(url),
         }));
-      const filteredCandidates = await filterDownloadedDuplicateCandidates(candidates);
-      const currentItemsAfterReview = itemsRef.current;
-      const enqueueCandidates = filteredCandidates.filter(
-        (candidate) => !currentItemsAfterReview.some((item) => item.url === candidate.url),
-      );
-      const newItems: DownloadItem[] = enqueueCandidates.map((candidate) => ({
-        id: createClientId(),
-        url: candidate.url,
-        title: candidate.title,
-        status: 'pending' as const,
-        progress: 0,
-        speed: '',
-        eta: '',
-        extractor: buildExtractor(candidate.url),
-      }));
 
-      if (newItems.length > 0) {
+      if (newItems.length > 0 || requeueIds.size > 0) {
         setItems((prev) => {
-          const nextItems = [...prev, ...newItems];
+          const nextItems = [
+            ...prev.map((item) => (requeueIds.has(item.id) ? resetForRedownload(item) : item)),
+            ...newItems,
+          ];
           itemsRef.current = nextItems;
           return nextItems;
         });
-        focusItem(newItems[newItems.length - 1].id);
+        const lastId = newItems[newItems.length - 1]?.id ?? [...requeueIds].pop();
+        if (lastId) focusItem(lastId);
       }
 
-      return newItems.length;
+      return newItems.length + requeueIds.size;
     },
-    [filterDownloadedDuplicateCandidates, focusItem],
+    [focusItem],
   );
 
   const importFromFile = useCallback(async (): Promise<number> => {
@@ -283,6 +298,14 @@ export function GalleryDlProvider({ children }: { children: ReactNode }) {
 
   const removeItem = useCallback((id: string) => {
     setItems((current) => current.filter((item) => item.id !== id));
+  }, []);
+
+  const redownloadItem = useCallback((id: string) => {
+    setItems((current) => {
+      const nextItems = current.map((item) => (item.id === id ? resetForRedownload(item) : item));
+      itemsRef.current = nextItems;
+      return nextItems;
+    });
   }, []);
 
   const clearAll = useCallback(() => {
@@ -376,6 +399,10 @@ export function GalleryDlProvider({ children }: { children: ReactNode }) {
                     progress: 100,
                     completedFilepath: result.filepath,
                     completedHistoryId: result.history_id ?? undefined,
+                    galleryStats: {
+                      downloaded: result.downloaded_count ?? 0,
+                      skipped: result.skipped_count ?? 0,
+                    },
                     retryState: undefined,
                   }
                 : entry,
@@ -527,6 +554,7 @@ export function GalleryDlProvider({ children }: { children: ReactNode }) {
       importFromClipboard,
       selectOutputFolder,
       removeItem,
+      redownloadItem,
       clearAll,
       clearCompleted,
       startDownload,
@@ -544,6 +572,7 @@ export function GalleryDlProvider({ children }: { children: ReactNode }) {
       importFromClipboard,
       selectOutputFolder,
       removeItem,
+      redownloadItem,
       clearAll,
       clearCompleted,
       startDownload,

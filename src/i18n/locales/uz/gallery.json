@@ -31,6 +31,11 @@
     "pending": "{{count}} kutilmoqda",
     "clearCompleted": "Tugallanganlarni tozalash ({{count}})",
     "openFolder": "Jildni ochish",
+    "redownload": "Qayta yuklab olish",
+    "redownloadHint": "Bu havolani qayta tekshirish. Diskda bor fayllar o'tkazib yuboriladi, faqat yangi yoki o'chirilgan fayllar yuklanadi.",
+    "stats": "{{downloaded}} ta yangi · {{skipped}} ta allaqachon yuklangan",
+    "statsHint": "Jildda bor fayllar qayta yuklanmasdan o'tkazib yuboriladi.",
+    "upToDate": "Yangilangan · {{count}} ta fayl allaqachon yuklangan",
     "remove": "Elementni olib tashlash",
     "status": {
       "pending": "Kutilmoqda",

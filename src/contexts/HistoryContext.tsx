@@ -509,6 +509,64 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
     [refreshHistory, refreshTaxonomy],
   );
 
+  /** Gallery entries go back through gallery-dl into the Gallery folder; it skips files on disk. */
+  const redownloadGallery = useCallback(
+    async (entry: HistoryEntry) => {
+      let outputPath = '';
+      try {
+        const saved = localStorage.getItem('youwee-gallerydl-settings');
+        outputPath = saved ? JSON.parse(saved).outputPath || '' : '';
+      } catch (e) {
+        console.error('Failed to parse gallery-dl settings:', e);
+      }
+      if (!outputPath) {
+        throw new Error('No output path available. Please set a download folder in Gallery.');
+      }
+
+      setRedownloadTasks((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(entry.id, {
+          entryId: entry.id,
+          downloadId: `gallery-redownload-${Date.now()}`,
+          status: 'downloading',
+          progress: 0,
+          speed: '',
+          eta: '',
+        });
+        return newMap;
+      });
+
+      const { cookieSettings, proxySettings } = loadNetworkSettings();
+      try {
+        await invoke('download_gallery', {
+          url: entry.url,
+          outputPath,
+          logStderr: localStorage.getItem('youwee_log_stderr') !== 'false',
+          ...buildCookieProxyInvokeOptions(cookieSettings, proxySettings),
+          source: entry.source || null,
+        });
+        setRedownloadTasks((prev) => {
+          const newMap = new Map(prev);
+          const task = newMap.get(entry.id);
+          if (task) newMap.set(entry.id, { ...task, status: 'completed', progress: 100 });
+          return newMap;
+        });
+        setTimeout(() => refreshHistory(), 500);
+      } catch (error) {
+        setRedownloadTasks((prev) => {
+          const newMap = new Map(prev);
+          const task = newMap.get(entry.id);
+          if (task) {
+            newMap.set(entry.id, { ...task, status: 'error', error: localizeUnknownError(error) });
+          }
+          return newMap;
+        });
+        throw error;
+      }
+    },
+    [refreshHistory],
+  );
+
   const redownload = useCallback(
     async (entry: HistoryEntry) => {
       // For summary-only entries (no filepath), we can download fresh
@@ -518,6 +576,11 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
         if (exists) {
           throw new Error('File already exists');
         }
+      }
+
+      if (entry.format === 'gallery') {
+        await redownloadGallery(entry);
+        return;
       }
 
       // Get output path from filepath, or from user settings if filepath is empty
@@ -656,7 +719,7 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     },
-    [checkFileExists, refreshHistory],
+    [checkFileExists, redownloadGallery, refreshHistory],
   );
 
   const getRedownloadTask = useCallback(

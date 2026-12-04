@@ -31,6 +31,11 @@
     "pending": "{{count}} pending",
     "clearCompleted": "Clear completed ({{count}})",
     "openFolder": "Open folder",
+    "redownload": "Download again",
+    "redownloadHint": "Check this link again. Files already on disk are skipped, so only new or deleted files are downloaded.",
+    "stats": "{{downloaded}} new · {{skipped}} already downloaded",
+    "statsHint": "Files already in the folder are skipped instead of downloaded again.",
+    "upToDate": "Up to date · {{count}} files already downloaded",
     "remove": "Remove item",
     "status": {
       "pending": "Pending",

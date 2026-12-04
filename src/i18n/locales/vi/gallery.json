@@ -31,6 +31,11 @@
     "pending": "{{count}} đang chờ",
     "clearCompleted": "Xóa mục hoàn tất ({{count}})",
     "openFolder": "Mở thư mục",
+    "redownload": "Tải lại",
+    "redownloadHint": "Kiểm tra lại link này. File đã có trên máy sẽ được bỏ qua, chỉ tải file mới hoặc file đã bị xóa.",
+    "stats": "{{downloaded}} mới · {{skipped}} đã có",
+    "statsHint": "File đã có trong thư mục sẽ được bỏ qua thay vì tải lại.",
+    "upToDate": "Đã đầy đủ · {{count}} file đã có",
     "remove": "Xóa mục",
     "status": {
       "pending": "Đang chờ",

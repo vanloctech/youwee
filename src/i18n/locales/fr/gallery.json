@@ -31,6 +31,11 @@
     "pending": "{{count}} pending",
     "clearCompleted": "Clear completed ({{count}})",
     "openFolder": "Open folder",
+    "redownload": "Retélécharger",
+    "redownloadHint": "Revérifier ce lien. Les fichiers déjà présents sur le disque sont ignorés : seuls les fichiers nouveaux ou supprimés sont téléchargés.",
+    "stats": "{{downloaded}} nouveaux · {{skipped}} déjà téléchargés",
+    "statsHint": "Les fichiers déjà présents dans le dossier sont ignorés au lieu d'être retéléchargés.",
+    "upToDate": "À jour · {{count}} fichiers déjà téléchargés",
     "remove": "Remove item",
     "status": {
       "pending": "Pending",

@@ -765,6 +765,66 @@ pub fn update_history_download(
     Ok(())
 }
 
+/// Record a gallery download in the Library. Downloading the same link again refreshes its
+/// existing entry (keeping tags and collections) instead of adding another one.
+pub fn upsert_gallery_history_internal(
+    url: String,
+    title: String,
+    filepath: String,
+    filesize: Option<u64>,
+    source: Option<String>,
+) -> Result<String, String> {
+    let existing_id: Option<String> = {
+        let conn = get_db()?;
+        conn.query_row(
+            "SELECT id FROM history WHERE url = ?1 AND format = 'gallery' ORDER BY downloaded_at DESC LIMIT 1",
+            params![url],
+            |row| row.get(0),
+        )
+        .ok()
+    };
+
+    let Some(id) = existing_id else {
+        return add_history_internal(
+            url,
+            title,
+            None,
+            filepath,
+            filesize,
+            None,
+            None,
+            Some("gallery".to_string()),
+            source,
+            None,
+        );
+    };
+
+    let conn = get_db()?;
+    let now = Utc::now().timestamp();
+    conn.execute(
+        "UPDATE history SET title = ?1, filepath = ?2, filesize = ?3, source = COALESCE(?4, source), downloaded_at = ?5 WHERE id = ?6",
+        params![title, filepath, u64_to_sqlite_i64(filesize), source, now, id],
+    )
+    .map_err(|e| format!("Failed to update history: {}", e))?;
+    // Earlier versions added a new entry on every gallery download; fold those into this one.
+    conn.execute(
+        "DELETE FROM history WHERE url = ?1 AND format = 'gallery' AND id != ?2",
+        params![url, id],
+    )
+    .map_err(|e| format!("Failed to clean up history: {}", e))?;
+    conn.execute(
+        "DELETE FROM history_tags WHERE history_id NOT IN (SELECT id FROM history)",
+        [],
+    )
+    .ok();
+    conn.execute(
+        "DELETE FROM history_collections WHERE history_id NOT IN (SELECT id FROM history)",
+        [],
+    )
+    .ok();
+    Ok(id)
+}
+
 pub fn find_duplicate_downloads_in_history_db(
     identities: Vec<DownloadDuplicateIdentity>,
 ) -> Result<Vec<DownloadDuplicateMatch>, String> {

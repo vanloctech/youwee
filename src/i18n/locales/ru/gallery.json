@@ -31,6 +31,11 @@
     "pending": "{{count}} pending",
     "clearCompleted": "Clear completed ({{count}})",
     "openFolder": "Open folder",
+    "redownload": "Скачать снова",
+    "redownloadHint": "Проверить эту ссылку снова. Файлы, уже имеющиеся на диске, пропускаются — скачиваются только новые или удалённые.",
+    "stats": "Новых: {{downloaded}} · уже скачано: {{skipped}}",
+    "statsHint": "Файлы, уже имеющиеся в папке, пропускаются, а не скачиваются повторно.",
+    "upToDate": "Всё актуально · уже скачано файлов: {{count}}",
     "remove": "Remove item",
     "status": {
       "pending": "Pending",

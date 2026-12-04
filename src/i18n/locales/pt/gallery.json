@@ -31,6 +31,11 @@
     "pending": "{{count}} pending",
     "clearCompleted": "Clear completed ({{count}})",
     "openFolder": "Open folder",
+    "redownload": "Baixar novamente",
+    "redownloadHint": "Verifica este link de novo. Arquivos que já estão no disco são ignorados, então só os novos ou excluídos são baixados.",
+    "stats": "{{downloaded}} novos · {{skipped}} já baixados",
+    "statsHint": "Arquivos que já estão na pasta são ignorados em vez de baixados de novo.",
+    "upToDate": "Atualizado · {{count}} arquivos já baixados",
     "remove": "Remove item",
     "status": {
       "pending": "Pending",

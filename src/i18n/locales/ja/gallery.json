@@ -31,6 +31,11 @@
     "pending": "{{count}} 件が待機中",
     "clearCompleted": "完了済みをクリア ({{count}})",
     "openFolder": "フォルダを開く",
+    "redownload": "再ダウンロード",
+    "redownloadHint": "このリンクを再確認します。ディスク上の既存ファイルはスキップされ、新しいファイルや削除されたファイルのみダウンロードされます。",
+    "stats": "新規 {{downloaded}} · ダウンロード済み {{skipped}}",
+    "statsHint": "フォルダ内の既存ファイルは再ダウンロードせずスキップされます。",
+    "upToDate": "最新 · {{count}} 件ダウンロード済み",
     "remove": "項目を削除",
     "status": {
       "pending": "待機中",
