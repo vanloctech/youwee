@@ -7,6 +7,9 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Thêm mới
+- **Ngôn ngữ âm thanh** - Chọn ngôn ngữ âm thanh cần tải cho video có nhiều track lồng tiếng, qua nút Âm thanh mới cạnh CC trong phần cài đặt nhanh của trang YouTube: giữ track Gốc, dùng ngôn ngữ đầu tiên có sẵn trong danh sách Ưu tiên, hoặc giữ nhiều ngôn ngữ thành các track riêng trong cùng một file (Nhiều track). Mỗi mục đang chờ trong hàng đợi cũng có nút Track âm thanh liệt kê các ngôn ngữ mà video đó thực sự có, để chọn riêng cho từng video. Nếu video không có ngôn ngữ đã chọn, âm thanh gốc sẽ được tải
+
 ## [0.21.0] - 2026-11-13
 
 ### Thêm mới

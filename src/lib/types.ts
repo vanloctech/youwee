@@ -5,6 +5,9 @@ export type AudioBitrate = 'auto' | '128';
 export type PreferredFps = 'original' | '30';
 export type SubtitleMode = 'off' | 'auto' | 'manual';
 export type SubtitleFormat = 'srt' | 'vtt' | 'ass';
+// original = default track, preferred = first available selected language,
+// multi = keep every available selected language as separate tracks in one file
+export type AudioTrackMode = 'original' | 'preferred' | 'multi';
 export type FilenameMetadataField =
   | 'uploadDate'
   | 'viewCount'
@@ -105,6 +108,8 @@ export interface ItemDownloadSettings {
   subtitleLangs: string[];
   subtitleEmbed: boolean;
   subtitleFormat: SubtitleFormat;
+  audioTrackMode?: AudioTrackMode;
+  audioLangs?: string[];
   timeRangeStart?: string;
   timeRangeEnd?: string;
   liveFromStart?: boolean;
@@ -325,6 +330,9 @@ export interface DownloadSettings {
   subtitleLangs: string[]; // ['vi', 'en', 'ja']
   subtitleEmbed: boolean; // true = embed into video, false = separate file
   subtitleFormat: SubtitleFormat; // srt, vtt, ass
+  // Audio track language settings
+  audioTrackMode: AudioTrackMode; // original, preferred, multi
+  audioLangs: string[]; // Priority order, e.g. ['vi', 'en']
   // YouTube specific settings
   useBunRuntime: boolean; // Deprecated - Deno is now used automatically
   useActualPlayerJs: boolean; // Use actual player.js version for YouTube (fixes some download issues)
@@ -832,11 +840,19 @@ export interface FormatOption {
   tbr?: number;
   abr?: number;
   format_note?: string;
+  language?: string | null;
+}
+
+export interface AudioTrackInfo {
+  language: string; // e.g. "en", "vi", "zh-Hans"
+  label?: string | null; // e.g. "English"
+  is_original: boolean;
 }
 
 export interface VideoInfoResponse {
   info: VideoInfo;
   formats: FormatOption[];
+  audio_tracks?: AudioTrackInfo[];
 }
 
 export interface PlaylistInfo {

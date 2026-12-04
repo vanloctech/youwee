@@ -231,6 +231,279 @@ pub fn build_format_string(
     apply_fps_filter(format_string, preferred_fps)
 }
 
+/// Maximum number of audio languages a user can request for one download.
+pub const MAX_AUDIO_LANGUAGES: usize = 4;
+
+/// How the audio track(s) of a video should be chosen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AudioTrackMode {
+    /// Keep yt-dlp's default choice (the original/default audio track).
+    Original,
+    /// Use the first available language from the list, in order.
+    Preferred,
+    /// Keep every available selected language as separate audio tracks in one file.
+    Multi,
+}
+
+/// Validated audio track selection passed from the frontend.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AudioTrackSelection {
+    pub mode: AudioTrackMode,
+    pub languages: Vec<String>,
+}
+
+/// Validate a BCP-47-like language code such as `vi`, `en-US` or `zh-Hans`.
+fn is_valid_audio_language(code: &str) -> bool {
+    if code.is_empty() || code.len() > 20 {
+        return false;
+    }
+    let mut parts = code.split('-');
+    let Some(primary) = parts.next() else {
+        return false;
+    };
+    if !(2..=3).contains(&primary.len()) || !primary.chars().all(|c| c.is_ascii_alphabetic()) {
+        return false;
+    }
+    parts.all(|part| {
+        (1..=8).contains(&part.len()) && part.chars().all(|c| c.is_ascii_alphanumeric())
+    })
+}
+
+/// Parse and validate the audio track settings sent by the frontend.
+/// Returns `Ok(None)` when the default (original) audio track should be used.
+pub fn parse_audio_track_selection(
+    mode: Option<&str>,
+    languages: Option<&str>,
+) -> Result<Option<AudioTrackSelection>, String> {
+    let mode = match mode.map(str::trim).unwrap_or("original") {
+        "" | "original" => return Ok(None),
+        "preferred" => AudioTrackMode::Preferred,
+        "multi" => AudioTrackMode::Multi,
+        other => return Err(format!("Invalid audio track mode: {}", other)),
+    };
+
+    let mut parsed: Vec<String> = Vec::new();
+    for code in languages.unwrap_or("").split(',').map(str::trim) {
+        if code.is_empty() {
+            continue;
+        }
+        if !is_valid_audio_language(code) {
+            return Err(format!("Invalid audio language code: {}", code));
+        }
+        if !parsed
+            .iter()
+            .any(|existing| existing.eq_ignore_ascii_case(code))
+        {
+            parsed.push(code.to_string());
+        }
+    }
+
+    if parsed.is_empty() {
+        return Ok(None);
+    }
+    if parsed.len() > MAX_AUDIO_LANGUAGES {
+        return Err(format!(
+            "Too many audio languages (max {})",
+            MAX_AUDIO_LANGUAGES
+        ));
+    }
+
+    Ok(Some(AudioTrackSelection {
+        mode,
+        languages: parsed,
+    }))
+}
+
+/// Replace every `bestaudio[...]` selector in one format candidate with one
+/// language-filtered selector per language, joined with `+`.
+fn rewrite_bestaudio_with_languages(candidate: &str, languages: &[String]) -> String {
+    const TOKEN: &str = "bestaudio";
+    let mut result = String::with_capacity(candidate.len() * 2);
+    let mut rest = candidate;
+
+    while let Some(pos) = rest.find(TOKEN) {
+        result.push_str(&rest[..pos]);
+        let after = &rest[pos + TOKEN.len()..];
+
+        // Consume the existing filters attached to this selector, e.g. `[ext=m4a]`.
+        let mut filters_len = 0;
+        while after[filters_len..].starts_with('[') {
+            match after[filters_len..].find(']') {
+                Some(end) => filters_len += end + 1,
+                None => break,
+            }
+        }
+        let filters = &after[..filters_len];
+
+        let selectors: Vec<String> = languages
+            .iter()
+            .map(|lang| format!("{}{}[language^={}]", TOKEN, filters, lang))
+            .collect();
+        result.push_str(&selectors.join("+"));
+
+        rest = &after[filters_len..];
+    }
+
+    result.push_str(rest);
+    result
+}
+
+/// Apply an audio track selection to a format string built by
+/// [`build_format_string`]. Language-filtered candidates are tried first and the
+/// original format string is kept as the final fallback, so downloads still work
+/// when a video has no matching audio language.
+///
+/// Returns the new format string and whether `--audio-multistreams` is needed.
+pub fn apply_audio_track_selection(
+    format_string: &str,
+    selection: Option<&AudioTrackSelection>,
+    audio_only: bool,
+) -> (String, bool) {
+    let Some(selection) = selection else {
+        return (format_string.to_string(), false);
+    };
+    if selection.languages.is_empty() {
+        return (format_string.to_string(), false);
+    }
+
+    let audio_candidates: Vec<&str> = format_string
+        .split('/')
+        .filter(|candidate| candidate.contains("bestaudio"))
+        .collect();
+    if audio_candidates.is_empty() {
+        return (format_string.to_string(), false);
+    }
+
+    let use_multistreams =
+        selection.mode == AudioTrackMode::Multi && !audio_only && selection.languages.len() > 1;
+
+    // Language groups to try, in order.
+    let mut groups: Vec<Vec<String>> = Vec::new();
+    if use_multistreams {
+        groups.push(selection.languages.clone());
+    }
+    for lang in &selection.languages {
+        groups.push(vec![lang.clone()]);
+    }
+
+    let mut candidates: Vec<String> = Vec::new();
+    for group in &groups {
+        for candidate in &audio_candidates {
+            let rewritten = rewrite_bestaudio_with_languages(candidate, group);
+            if !candidates.contains(&rewritten) {
+                candidates.push(rewritten);
+            }
+        }
+    }
+    for candidate in format_string.split('/') {
+        let candidate = candidate.to_string();
+        if !candidates.contains(&candidate) {
+            candidates.push(candidate);
+        }
+    }
+
+    (candidates.join("/"), use_multistreams)
+}
+
+#[cfg(test)]
+mod audio_track_tests {
+    use super::*;
+
+    fn selection(mode: &str, langs: &str) -> Option<AudioTrackSelection> {
+        parse_audio_track_selection(Some(mode), Some(langs)).unwrap()
+    }
+
+    #[test]
+    fn original_mode_keeps_format_unchanged() {
+        assert_eq!(selection("original", "vi,en"), None);
+        let (format, multi) = apply_audio_track_selection("bestvideo+bestaudio/best", None, false);
+        assert_eq!(format, "bestvideo+bestaudio/best");
+        assert!(!multi);
+    }
+
+    #[test]
+    fn empty_language_list_falls_back_to_original() {
+        assert_eq!(selection("preferred", " , "), None);
+    }
+
+    #[test]
+    fn rejects_invalid_modes_and_language_codes() {
+        assert!(parse_audio_track_selection(Some("all"), Some("vi")).is_err());
+        assert!(parse_audio_track_selection(Some("preferred"), Some("vi]")).is_err());
+        assert!(parse_audio_track_selection(Some("preferred"), Some("v")).is_err());
+        assert!(parse_audio_track_selection(Some("preferred"), Some("en/../x")).is_err());
+        assert!(parse_audio_track_selection(Some("preferred"), Some("a,b,c,d,e")).is_err());
+    }
+
+    #[test]
+    fn accepts_region_and_script_codes_and_dedupes() {
+        let parsed = selection("preferred", "zh-Hans,en-US,vi,VI").unwrap();
+        assert_eq!(parsed.languages, vec!["zh-Hans", "en-US", "vi"]);
+    }
+
+    #[test]
+    fn preferred_mode_tries_languages_in_order_then_original() {
+        let sel = selection("preferred", "vi,en").unwrap();
+        let (format, multi) = apply_audio_track_selection(
+            "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best",
+            Some(&sel),
+            false,
+        );
+        assert!(!multi);
+        assert_eq!(
+            format,
+            "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a][language^=vi]/\
+             bestvideo[height<=1080]+bestaudio[language^=vi]/\
+             bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a][language^=en]/\
+             bestvideo[height<=1080]+bestaudio[language^=en]/\
+             bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/\
+             bestvideo[height<=1080]+bestaudio/best[height<=1080]/best"
+        );
+    }
+
+    #[test]
+    fn multi_mode_merges_all_languages_first() {
+        let sel = selection("multi", "vi,en").unwrap();
+        let (format, multi) =
+            apply_audio_track_selection("bestvideo+bestaudio/best", Some(&sel), false);
+        assert!(multi);
+        assert_eq!(
+            format,
+            "bestvideo+bestaudio[language^=vi]+bestaudio[language^=en]/\
+             bestvideo+bestaudio[language^=vi]/\
+             bestvideo+bestaudio[language^=en]/\
+             bestvideo+bestaudio/best"
+        );
+    }
+
+    #[test]
+    fn multi_mode_with_one_language_or_audio_only_is_single_track() {
+        let one = selection("multi", "vi").unwrap();
+        let (_, multi) = apply_audio_track_selection("bestvideo+bestaudio/best", Some(&one), false);
+        assert!(!multi);
+
+        let two = selection("multi", "vi,en").unwrap();
+        let (format, multi) =
+            apply_audio_track_selection("bestaudio[ext=m4a]/bestaudio/best", Some(&two), true);
+        assert!(!multi);
+        assert_eq!(
+            format,
+            "bestaudio[ext=m4a][language^=vi]/bestaudio[language^=vi]/\
+             bestaudio[ext=m4a][language^=en]/bestaudio[language^=en]/\
+             bestaudio[ext=m4a]/bestaudio/best"
+        );
+    }
+
+    #[test]
+    fn applies_to_fps_filtered_formats() {
+        let sel = selection("preferred", "ja").unwrap();
+        let base = build_format_string("1080", "mkv", "auto", Some("30"));
+        let (format, _) = apply_audio_track_selection(&base, Some(&sel), false);
+        assert!(format.starts_with("bestvideo[fps<=30][height<=1080]+bestaudio[language^=ja]/"));
+        assert!(format.ends_with(&base));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::build_format_string;

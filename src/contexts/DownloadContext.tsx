@@ -39,6 +39,8 @@ import {
   buildItemDownloadSettingsSnapshot,
   createDefaultDownloadSettings,
   refreshItemPluginWorkflowSnapshots,
+  sanitizeAudioLangs,
+  sanitizeAudioTrackMode,
   serializeDownloadSettings,
 } from '@/lib/download-settings';
 import {
@@ -59,6 +61,7 @@ import {
 import { extractUrls } from '@/lib/sources';
 import type {
   AudioBitrate,
+  AudioTrackMode,
   CookieSettings,
   DownloadDuplicateCandidate,
   DownloadDuplicateFilterOptions,
@@ -240,6 +243,8 @@ export interface DownloadContextType {
   updateSubtitleLangs: (langs: string[]) => void;
   updateSubtitleEmbed: (embed: boolean) => void;
   updateSubtitleFormat: (format: SubtitleFormat) => void;
+  updateAudioTrackMode: (mode: AudioTrackMode) => void;
+  updateAudioLangs: (langs: string[]) => void;
   // YouTube specific settings
   updateUseBunRuntime: (enabled: boolean) => void;
   updateUseActualPlayerJs: (enabled: boolean) => void;
@@ -284,6 +289,7 @@ export interface DownloadContextType {
   ) => Promise<T[]>;
   // Per-item time range
   updateItemTimeRange: (id: string, start?: string, end?: string) => void;
+  updateItemAudioTracks: (id: string, mode: AudioTrackMode, langs: string[]) => void;
   selectItemOutputFolder: (id: string) => Promise<void>;
   // Rename completed file
   renameCompletedItem: (id: string, newName: string) => Promise<void>;
@@ -1194,6 +1200,28 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateItemAudioTracks = useCallback(
+    (id: string, audioTrackMode: AudioTrackMode, audioLangs: string[]) => {
+      setItems((items) => {
+        const nextItems = items.map((item) => {
+          if (item.id !== id || !item.settings) return item;
+          const settings = item.settings as ItemDownloadSettings;
+          return {
+            ...item,
+            settings: {
+              ...settings,
+              audioTrackMode: sanitizeAudioTrackMode(audioTrackMode),
+              audioLangs: sanitizeAudioLangs(audioLangs) ?? [],
+            },
+          };
+        });
+        itemsRef.current = nextItems;
+        return nextItems;
+      });
+    },
+    [],
+  );
+
   const updateItemOutputPath = useCallback((id: string, outputPath: string) => {
     setItems((items) => {
       const nextItems = items.map((item) => {
@@ -1395,6 +1423,9 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
             subtitleLangs: (itemSettings?.subtitleLangs ?? settings.subtitleLangs).join(','),
             subtitleEmbed: itemSettings?.subtitleEmbed ?? settings.subtitleEmbed,
             subtitleFormat: itemSettings?.subtitleFormat ?? settings.subtitleFormat,
+            // Audio track language settings
+            audioTrackMode: itemSettings?.audioTrackMode ?? settings.audioTrackMode,
+            audioLangs: (itemSettings?.audioLangs ?? settings.audioLangs).join(','),
             // Logging settings
             logStderr,
             // YouTube specific settings
@@ -1757,6 +1788,22 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateAudioTrackMode = useCallback((audioTrackMode: AudioTrackMode) => {
+    setSettings((s) => {
+      const newSettings = { ...s, audioTrackMode: sanitizeAudioTrackMode(audioTrackMode) };
+      saveSettings(newSettings);
+      return newSettings;
+    });
+  }, []);
+
+  const updateAudioLangs = useCallback((audioLangs: string[]) => {
+    setSettings((s) => {
+      const newSettings = { ...s, audioLangs: sanitizeAudioLangs(audioLangs) ?? [] };
+      saveSettings(newSettings);
+      return newSettings;
+    });
+  }, []);
+
   const updateUseBunRuntime = useCallback((useBunRuntime: boolean) => {
     setSettings((s) => {
       const newSettings = { ...s, useBunRuntime };
@@ -2004,6 +2051,8 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       updateSubtitleLangs,
       updateSubtitleEmbed,
       updateSubtitleFormat,
+      updateAudioTrackMode,
+      updateAudioLangs,
       updateUseBunRuntime,
       updateUseActualPlayerJs,
       updateCookieSettings,
@@ -2032,6 +2081,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       filterDownloadedDuplicateCandidates,
       // Per-item time range
       updateItemTimeRange,
+      updateItemAudioTracks,
       selectItemOutputFolder,
       renameCompletedItem,
     }),
@@ -2072,6 +2122,8 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       updateSubtitleLangs,
       updateSubtitleEmbed,
       updateSubtitleFormat,
+      updateAudioTrackMode,
+      updateAudioLangs,
       updateUseBunRuntime,
       updateUseActualPlayerJs,
       updateCookieSettings,
@@ -2097,6 +2149,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       dismissDuplicateSkipNotice,
       filterDownloadedDuplicateCandidates,
       updateItemTimeRange,
+      updateItemAudioTracks,
       selectItemOutputFolder,
       renameCompletedItem,
     ],
