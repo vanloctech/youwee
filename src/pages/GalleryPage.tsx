@@ -27,6 +27,7 @@ export function GalleryPage({ onNavigateToSettings }: GalleryPageProps) {
     importFromClipboard,
     selectOutputFolder,
     removeItem,
+    redownloadItem,
     clearAll,
     clearCompleted,
     startDownload,
@@ -131,6 +132,7 @@ export function GalleryPage({ onNavigateToSettings }: GalleryPageProps) {
             focusedItemId={focusedItemId}
             isDownloading={isDownloading}
             onRemove={removeItem}
+            onRedownload={redownloadItem}
             onClearCompleted={clearCompleted}
           />
         </div>

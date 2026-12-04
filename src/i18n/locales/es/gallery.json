@@ -31,6 +31,11 @@
     "pending": "{{count}} pendiente",
     "clearCompleted": "Borrar completadas ({{count}})",
     "openFolder": "Abrir carpeta",
+    "redownload": "Descargar de nuevo",
+    "redownloadHint": "Vuelve a revisar este enlace. Los archivos que ya están en el disco se omiten, así que solo se descargan los nuevos o eliminados.",
+    "stats": "{{downloaded}} nuevos · {{skipped}} ya descargados",
+    "statsHint": "Los archivos que ya están en la carpeta se omiten en lugar de descargarse otra vez.",
+    "upToDate": "Al día · {{count}} archivos ya descargados",
     "remove": "Eliminar elemento",
     "status": {
       "pending": "Pendiente",

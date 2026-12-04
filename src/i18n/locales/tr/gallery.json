@@ -31,6 +31,11 @@
     "pending": "{{count}} bekliyor",
     "clearCompleted": "Tamamlananları temizle ({{count}})",
     "openFolder": "Klasörü aç",
+    "redownload": "Yeniden indir",
+    "redownloadHint": "Bu bağlantıyı yeniden kontrol et. Diskte zaten bulunan dosyalar atlanır; yalnızca yeni veya silinmiş dosyalar indirilir.",
+    "stats": "{{downloaded}} yeni · {{skipped}} zaten indirildi",
+    "statsHint": "Klasörde zaten bulunan dosyalar yeniden indirilmek yerine atlanır.",
+    "upToDate": "Güncel · {{count}} dosya zaten indirildi",
     "remove": "Öğeyi kaldır",
     "status": {
       "pending": "Bekliyor",

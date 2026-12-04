@@ -199,6 +199,7 @@ export interface DownloadItem {
   completedFormat?: string; // e.g. "mp4"
   completedFilepath?: string; // Absolute path of downloaded file
   completedHistoryId?: string; // Related history entry id after completion
+  galleryStats?: { downloaded: number; skipped: number }; // gallery-dl: new vs already-on-disk files
   // Source detection
   extractor?: string; // e.g. "youtube", "tiktok", "instagram"
   // Settings snapshot when item was added to queue

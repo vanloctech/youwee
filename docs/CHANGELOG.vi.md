@@ -14,6 +14,8 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Sửa lỗi
 - **Cookie Safari** - Chọn Safari làm trình duyệt lấy cookie không còn báo lỗi "custom safari cookies database not found". Trước đây Youwee gửi kèm tên profile còn sót lại từ trình duyệt khác (`safari:Default`), khiến yt-dlp hiểu nhầm đó là đường dẫn file cookie. Giờ Safari luôn dùng kho cookie mặc định, và khi đổi trình duyệt thì profile được đặt lại để trình duyệt mới tự chọn profile của nó
+- **Tải lại Gallery** - Link gallery (ví dụ một profile) giờ có thể tải lại: file đã có trong thư mục được bỏ qua, chỉ tải file mới hoặc file đã bị xóa. Trước đây Youwee giữ một danh sách file đã tải vĩnh viễn, nên profile bị bỏ qua hoàn toàn kể cả khi đã xóa thư mục. Mục Gallery đã hoàn tất giờ có nút Tải lại và hiển thị số file mới / đã có, và thêm lại cùng link không còn hỏi về trùng lặp
+- **Gallery trong Thư viện** - Mỗi link gallery giờ là một mục trong Thư viện, đặt tên theo thư mục (ví dụ `instagram/username`) với dung lượng thật thay vì "Không rõ". Mở thư mục sẽ mở đúng thư mục đó, và Tải lại từ Thư viện dùng gallery-dl thay vì yt-dlp
 
 ## [0.21.0] - 2026-11-13
 

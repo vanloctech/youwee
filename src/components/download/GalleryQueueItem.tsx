@@ -1,4 +1,13 @@
-import { CheckCircle2, Clock, FolderOpen, Globe, Loader2, X, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  FolderOpen,
+  Globe,
+  Loader2,
+  RotateCcw,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { openFileLocation } from '@/lib/open-file-location';
@@ -10,6 +19,7 @@ interface GalleryQueueItemProps {
   isFocused?: boolean;
   disabled?: boolean;
   onRemove: (id: string) => void;
+  onRedownload: (id: string) => void;
 }
 
 export function GalleryQueueItem({
@@ -17,6 +27,7 @@ export function GalleryQueueItem({
   isFocused = false,
   disabled,
   onRemove,
+  onRedownload,
 }: GalleryQueueItemProps) {
   const { t } = useTranslation('gallery');
   const isActive = item.status === 'downloading' || item.status === 'fetching';
@@ -106,9 +117,22 @@ export function GalleryQueueItem({
           )}
         </div>
 
-        {!isActive && !isError && (
+        {isCompleted && (
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-            {isCompleted && item.completedFilepath && (
+            {item.galleryStats && (
+              <span
+                className="inline-flex items-center text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium"
+                title={t('queue.statsHint')}
+              >
+                {item.galleryStats.downloaded === 0 && item.galleryStats.skipped > 0
+                  ? t('queue.upToDate', { count: item.galleryStats.skipped })
+                  : t('queue.stats', {
+                      downloaded: item.galleryStats.downloaded,
+                      skipped: item.galleryStats.skipped,
+                    })}
+              </span>
+            )}
+            {item.completedFilepath && (
               <button
                 type="button"
                 onClick={handleOpenFolder}
@@ -118,6 +142,16 @@ export function GalleryQueueItem({
                 {t('queue.openFolder')}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => onRedownload(item.id)}
+              disabled={disabled}
+              title={t('queue.redownloadHint')}
+              className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md border border-dashed border-muted-foreground/30 text-muted-foreground hover:border-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <RotateCcw className="w-3 h-3" />
+              {t('queue.redownload')}
+            </button>
           </div>
         )}
       </div>

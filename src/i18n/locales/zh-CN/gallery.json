@@ -31,6 +31,11 @@
     "pending": "{{count}} 个待处理",
     "clearCompleted": "清除已完成（{{count}}）",
     "openFolder": "打开文件夹",
+    "redownload": "重新下载",
+    "redownloadHint": "重新检查此链接。已存在于磁盘的文件会被跳过，只下载新增或已删除的文件。",
+    "stats": "{{downloaded}} 个新文件 · {{skipped}} 个已下载",
+    "statsHint": "文件夹中已有的文件会被跳过，不会重复下载。",
+    "upToDate": "已是最新 · {{count}} 个文件已下载",
     "remove": "移除项目",
     "status": {
       "pending": "等待中",

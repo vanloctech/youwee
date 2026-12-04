@@ -31,6 +31,11 @@
     "pending": "{{count}} în așteptare",
     "clearCompleted": "Ștergere finalizată ({{count}})",
     "openFolder": "Deschide folderul",
+    "redownload": "Descarcă din nou",
+    "redownloadHint": "Verifică din nou acest link. Fișierele existente pe disc sunt omise, deci se descarcă doar cele noi sau șterse.",
+    "stats": "{{downloaded}} noi · {{skipped}} deja descărcate",
+    "statsHint": "Fișierele deja existente în dosar sunt omise în loc să fie descărcate din nou.",
+    "upToDate": "Actualizat · {{count}} fișiere deja descărcate",
     "remove": "Eliminați elementul",
     "status": {
       "pending": "În așteptare",

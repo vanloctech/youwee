@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Safari cookies** - Using Safari as the cookie browser no longer fails with "custom safari cookies database not found". Youwee was passing a profile name left over from another browser (`safari:Default`), which yt-dlp reads as a cookie file path. Safari now always uses its default cookie store, and switching browsers resets the profile so the new browser picks its own
+- **Gallery re-downloads** - A gallery link (such as a profile) can now be downloaded again: files already in the folder are skipped and only new or deleted files are fetched. Before, Youwee kept a permanent list of downloaded files, so a profile was skipped completely even after its folder was deleted. Completed Gallery items now have a Download again button and show how many files were new or already downloaded, and adding the same link again no longer asks about a duplicate
+- **Gallery in Library** - A gallery download now shows in the Library as one entry per link, named after its folder (e.g. `instagram/username`) with the real size instead of "Unknown". Open folder goes to that folder, and Re-download from the Library uses gallery-dl instead of yt-dlp
 
 ## [0.21.0] - 2026-11-13
 
