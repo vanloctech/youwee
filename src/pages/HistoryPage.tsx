@@ -1,10 +1,16 @@
 import { FolderDown } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HistoryItem, HistoryToolbar } from '@/components/history';
+import {
+  HistoryItem,
+  HistorySelectionBar,
+  HistoryToolbar,
+  SelectionCheckbox,
+} from '@/components/history';
 import { ThemePicker } from '@/components/settings/ThemePicker';
 import { EmptyStateIllustration } from '@/components/shared/EmptyStateIllustration';
 import { useHistory } from '@/contexts/HistoryContext';
+import { cn } from '@/lib/utils';
 
 const INITIAL_VISIBLE_HISTORY_ITEMS = 10;
 const HISTORY_RENDER_BATCH_SIZE = 40;
@@ -14,6 +20,27 @@ export function HistoryPage() {
   const { entries, loading, totalCount } = useHistory();
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_HISTORY_ITEMS);
   const visibleEntries = useMemo(() => entries.slice(0, visibleCount), [entries, visibleCount]);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+
+  // Drop selections that are no longer listed (deleted, or hidden by a filter/search).
+  useEffect(() => {
+    setSelectedIds((current) => {
+      if (current.size === 0) return current;
+      const listed = new Set(entries.map((entry) => entry.id));
+      const next = new Set([...current].filter((id) => listed.has(id)));
+      return next.size === current.size ? current : next;
+    });
+  }, [entries]);
+
+  const toggleSelected = (id: string) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     setVisibleCount(
@@ -61,6 +88,17 @@ export function HistoryPage() {
 
         {/* History list */}
         <div className="flex-1 flex flex-col overflow-hidden px-4 sm:px-6 pt-3">
+          {entries.length > 0 && (
+            <div className="flex-shrink-0 pb-2">
+              <HistorySelectionBar
+                entries={entries}
+                selectionMode={selectionMode}
+                selectedIds={selectedIds}
+                onSelectionModeChange={setSelectionMode}
+                onSelectedIdsChange={setSelectedIds}
+              />
+            </div>
+          )}
           <div className="flex-1 min-h-0 overflow-y-auto">
             {loading && entries.length === 0 ? (
               <div className="flex items-center justify-center h-full">
@@ -76,9 +114,29 @@ export function HistoryPage() {
               </div>
             ) : (
               <div className="space-y-2 pb-4">
-                {visibleEntries.map((entry) => (
-                  <HistoryItem key={entry.id} entry={entry} />
-                ))}
+                {visibleEntries.map((entry) =>
+                  selectionMode ? (
+                    <div key={entry.id} className="flex items-stretch gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleSelected(entry.id)}
+                        aria-pressed={selectedIds.has(entry.id)}
+                        aria-label={entry.title}
+                        className={cn(
+                          'flex flex-shrink-0 items-center rounded-lg px-2 transition-colors hover:bg-muted/50',
+                          selectedIds.has(entry.id) && 'bg-primary/10',
+                        )}
+                      >
+                        <SelectionCheckbox checked={selectedIds.has(entry.id)} />
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <HistoryItem entry={entry} />
+                      </div>
+                    </div>
+                  ) : (
+                    <HistoryItem key={entry.id} entry={entry} />
+                  ),
+                )}
               </div>
             )}
           </div>

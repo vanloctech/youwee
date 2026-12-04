@@ -322,6 +322,20 @@
       "deleteCancel": "キャンセル",
       "split": "分割"
     },
+    "selection": {
+      "select": "選択",
+      "selectAll": "すべて選択 ({{count}})",
+      "selected": "{{count}} 件選択中",
+      "delete": "削除 ({{count}})",
+      "done": "完了",
+      "deleteTitle": "{{count}} 件をライブラリから削除しますか？",
+      "deleteConfirm": "選択した項目をライブラリから削除します。ダウンロード済みのファイルはディスクに残ります。",
+      "deleteWithFilesConfirm": "選択した項目をライブラリから削除し、{{count}} 件のメディアファイルをディスクから削除します。元に戻せません。",
+      "deleteWithFiles": "メディアファイルも削除 ({{count}})",
+      "deletedCount": "{{count}} 件をライブラリから削除しました",
+      "fileErrors": "ファイルを削除できなかったため {{count}} 件を残しました（ギャラリーフォルダなど）。",
+      "deleteFailed": "選択した項目を削除できませんでした"
+    },
     "collections": {
       "title": "コレクション",
       "manage": "コレクションを管理",

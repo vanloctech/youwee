@@ -8,7 +8,9 @@
 
 use std::collections::{BTreeMap, VecDeque};
 use std::process::Stdio;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::SystemTime;
 use std::sync::{Arc, Mutex};
 
 use crate::utils::{normalize_url, validate_url};
@@ -40,6 +42,81 @@ use crate::utils::{
 };
 
 pub static CANCEL_FLAG: AtomicBool = AtomicBool::new(false);
+
+/// Output folders of downloads that are running now, with when each started. When the user
+/// stops downloads, partial files written there since then are removed.
+static ACTIVE_DOWNLOAD_DIRS: Mutex<Vec<(u64, PathBuf, SystemTime)>> = Mutex::new(Vec::new());
+static NEXT_ACTIVE_DOWNLOAD_ID: AtomicU64 = AtomicU64::new(1);
+
+/// Registers a running download's output folder; unregisters it when dropped.
+struct ActiveDownloadDir(u64);
+
+impl ActiveDownloadDir {
+    fn register(dir: &str) -> Self {
+        let id = NEXT_ACTIVE_DOWNLOAD_ID.fetch_add(1, Ordering::SeqCst);
+        if let Ok(mut dirs) = ACTIVE_DOWNLOAD_DIRS.lock() {
+            dirs.push((id, PathBuf::from(dir), SystemTime::now()));
+        }
+        Self(id)
+    }
+}
+
+impl Drop for ActiveDownloadDir {
+    fn drop(&mut self) {
+        if let Ok(mut dirs) = ACTIVE_DOWNLOAD_DIRS.lock() {
+            dirs.retain(|(id, _, _)| *id != self.0);
+        }
+    }
+}
+
+/// Files yt-dlp leaves behind when a download is interrupted: `.part`/`.ytdl` files,
+/// fragments, merge temp files, and per-format streams such as `Video.f137.mp4`.
+fn is_partial_download_file(name: &str) -> bool {
+    if name.ends_with(".part") || name.ends_with(".ytdl") || name.contains(".part-Frag") {
+        return true;
+    }
+    let mut parts = name.rsplit('.');
+    let _ext = parts.next();
+    match parts.next() {
+        Some("temp") => true,
+        Some(segment) => {
+            segment.len() > 1
+                && segment.starts_with('f')
+                && segment[1..]
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-')
+                && segment[1..].chars().any(|c| c.is_ascii_digit())
+                && name.matches('.').count() >= 2
+        }
+        None => false,
+    }
+}
+
+/// Removes partial files modified at or after `since` in `dir` and one level of subfolders.
+fn remove_partial_download_files(dir: &Path, since: SystemTime, depth: u8) -> usize {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return 0;
+    };
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(metadata) = entry.metadata() else {
+            continue;
+        };
+        if metadata.is_dir() {
+            if depth > 0 {
+                removed += remove_partial_download_files(&path, since, depth - 1);
+            }
+            continue;
+        }
+        let recent = metadata.modified().map(|time| time >= since).unwrap_or(false);
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if recent && is_partial_download_file(&name) && std::fs::remove_file(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    removed
+}
 
 const RECENT_OUTPUT_LIMIT: usize = 30;
 
@@ -907,6 +984,41 @@ mod playlist_chapter_tests {
     }
 
     #[test]
+    fn detects_partial_download_files() {
+        for name in [
+            "Video.mp4.part",
+            "Video.f137.mp4.part",
+            "Video.f137.mp4",
+            "Video.f251-drc.webm",
+            "Video.mp4.ytdl",
+            "Video.f137.mp4.part-Frag12",
+            "Video.temp.mp4",
+        ] {
+            assert!(is_partial_download_file(name), "{name}");
+        }
+        for name in ["Video.mp4", "Movie.final.mkv", "song.mp3", "f137.mp4", "Video.fx.mp4"] {
+            assert!(!is_partial_download_file(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn removes_only_recent_partial_files() {
+        let dir = std::env::temp_dir().join(format!("youwee-partial-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("sub")).unwrap();
+        let since = SystemTime::now() - std::time::Duration::from_secs(1);
+        for name in ["a.mp4.part", "a.f137.mp4", "done.mp4", "sub/b.webm.part"] {
+            std::fs::write(dir.join(name), b"x").unwrap();
+        }
+        assert_eq!(remove_partial_download_files(&dir, since, 1), 3);
+        assert!(dir.join("done.mp4").exists());
+        assert_eq!(
+            remove_partial_download_files(&dir, SystemTime::now() + std::time::Duration::from_secs(60), 1),
+            0
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn cancelled_download_error_is_non_retryable() {
         let wire = download_cancelled_error().to_wire();
 
@@ -1551,6 +1663,7 @@ pub async fn download_video(
     let should_log_stderr = log_stderr.unwrap_or(true);
     let sanitized_path = sanitize_output_path(&output_path)
         .map_err(|e| BackendError::from_message(e).to_wire_string())?;
+    let _active_download_dir = ActiveDownloadDir::register(&sanitized_path);
     let audio_track_selection =
         parse_audio_track_selection(audio_track_mode.as_deref(), audio_langs.as_deref())
             .map_err(|e| BackendError::from_message(e).to_wire_string())?;
@@ -3153,10 +3266,34 @@ async fn handle_tokio_download(
 
 #[tauri::command]
 pub async fn stop_download() -> Result<(), String> {
+    // Snapshot first: cancelled downloads unregister their folders as they exit.
+    let active_dirs: Vec<(PathBuf, SystemTime)> = ACTIVE_DOWNLOAD_DIRS
+        .lock()
+        .map(|dirs| dirs.iter().map(|(_, dir, since)| (dir.clone(), *since)).collect())
+        .unwrap_or_default();
     CANCEL_FLAG.store(true, Ordering::SeqCst);
     kill_all_download_processes();
     tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
     kill_all_download_processes();
+    // Give the killed processes a moment to release their files (needed on Windows).
+    tokio::time::sleep(tokio::time::Duration::from_millis(300)).await;
+    let removed: usize = tokio::task::spawn_blocking(move || {
+        active_dirs
+            .iter()
+            .map(|(dir, since)| remove_partial_download_files(dir, *since, 1))
+            .sum()
+    })
+    .await
+    .unwrap_or(0);
+    if removed > 0 {
+        add_log_internal(
+            "info",
+            &format!("Removed {} partial file(s) from cancelled downloads", removed),
+            None,
+            None,
+        )
+        .ok();
+    }
     Ok(())
 }
 

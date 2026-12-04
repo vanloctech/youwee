@@ -322,6 +322,20 @@
       "deleteCancel": "Hủy",
       "split": "Tách"
     },
+    "selection": {
+      "select": "Chọn",
+      "selectAll": "Chọn tất cả ({{count}})",
+      "selected": "Đã chọn {{count}}",
+      "delete": "Xóa ({{count}})",
+      "done": "Xong",
+      "deleteTitle": "Xóa {{count}} mục khỏi Thư viện?",
+      "deleteConfirm": "Các mục đã chọn sẽ bị xóa khỏi Thư viện. File đã tải vẫn giữ trên máy.",
+      "deleteWithFilesConfirm": "Các mục đã chọn sẽ bị xóa khỏi Thư viện và {{count}} file media sẽ bị xóa khỏi máy. Không thể hoàn tác.",
+      "deleteWithFiles": "Xóa cả file media ({{count}})",
+      "deletedCount": "Đã xóa {{count}} mục khỏi Thư viện",
+      "fileErrors": "{{count}} mục được giữ lại vì không xóa được file (ví dụ thư mục gallery).",
+      "deleteFailed": "Không xóa được các mục đã chọn"
+    },
     "collections": {
       "title": "Bộ sưu tập",
       "manage": "Quản lý bộ sưu tập",

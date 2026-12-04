@@ -319,6 +319,20 @@
       "deleteCancel": "Cancelar",
       "split": "Dividir"
     },
+    "selection": {
+      "select": "Selecionar",
+      "selectAll": "Selecionar tudo ({{count}})",
+      "selected": "{{count}} selecionados",
+      "delete": "Excluir ({{count}})",
+      "done": "Concluir",
+      "deleteTitle": "Remover {{count}} itens da Biblioteca?",
+      "deleteConfirm": "Os itens selecionados serão removidos da Biblioteca. Os arquivos baixados continuam no disco.",
+      "deleteWithFilesConfirm": "Os itens selecionados serão removidos da Biblioteca e {{count}} arquivos de mídia serão excluídos do disco. Não é possível desfazer.",
+      "deleteWithFiles": "Excluir também os arquivos ({{count}})",
+      "deletedCount": "{{count}} itens removidos da Biblioteca",
+      "fileErrors": "{{count}} itens foram mantidos porque não foi possível excluir seus arquivos (por exemplo, pastas de galeria).",
+      "deleteFailed": "Não foi possível excluir os itens selecionados"
+    },
     "collections": {
       "title": "Coleções",
       "manage": "Gerenciar coleções",

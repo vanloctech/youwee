@@ -60,6 +60,11 @@ interface HistoryContextType {
   refreshHistory: () => Promise<void>;
   refreshTaxonomy: () => Promise<void>;
   deleteEntry: (id: string, deleteFile?: boolean) => Promise<void>;
+  /** Removes several entries; returns how many were kept because their file couldn't be deleted. */
+  deleteEntries: (
+    ids: string[],
+    deleteFiles?: boolean,
+  ) => Promise<{ deleted: number; fileErrors: number }>;
   clearHistory: () => Promise<void>;
   openFileLocation: (filepath: string) => Promise<void>;
   checkFileExists: (filepath: string) => Promise<boolean>;
@@ -381,6 +386,20 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
       }
     },
     [refreshTaxonomy],
+  );
+
+  const deleteEntries = useCallback(
+    async (ids: string[], deleteFiles = false) => {
+      const result = await invoke<{ deleted: number; file_errors: number }>(
+        'delete_history_entries',
+        { ids, deleteFiles },
+      );
+      await refreshHistory();
+      setHistoryVersion((prev) => prev + 1);
+      void refreshTaxonomy();
+      return { deleted: result.deleted, fileErrors: result.file_errors };
+    },
+    [refreshHistory, refreshTaxonomy],
   );
 
   const clearHistory = useCallback(async () => {
@@ -786,6 +805,7 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
         refreshHistory,
         refreshTaxonomy,
         deleteEntry,
+        deleteEntries,
         clearHistory,
         openFileLocation,
         checkFileExists,
