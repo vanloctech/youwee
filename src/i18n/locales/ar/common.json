@@ -195,5 +195,14 @@
     "chooseProfile": "اختيار ملف تعريف المتصفح",
     "openPrivacySettings": "فتح إعدادات الخصوصية",
     "dismiss": "إغلاق"
+  },
+  "externalRequest": {
+    "title": "بدء التنزيل؟",
+    "message": "يريد {{source}} بدء التنزيل من {{host}} فورًا.\n\nالرابط موجود بالفعل في قائمة الانتظار. هل تبدأ الآن أم تتركه في القائمة؟",
+    "sourceExtension": "إضافة متصفح Youwee",
+    "sourceUnknown": "رابط خارجي",
+    "alwaysStart": "ابدأ دائمًا",
+    "startNow": "ابدأ الآن",
+    "queueOnly": "قائمة الانتظار فقط"
   }
 }

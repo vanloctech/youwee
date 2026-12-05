@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "{{path}} da tizim paketi orqali oʻrnatilgan.",
     "cliNoteUnsupported": "CLI oʻrnatish bu platformada qoʻllab-quvvatlanmaydi.",
     "cliGuide": "CLI foydalanish bo'yicha qo'llanma",
-    "cliOpenGuide": "CLI qo'llanmasini oching"
+    "cliOpenGuide": "CLI qo'llanmasini oching",
+    "autoStart": "Kengaytmadan yuklashni so'ramasdan boshlash",
+    "autoStartDesc": "Brauzer kengaytmasida Hozir yuklab olish bosilganda, avval so'ramasdan darhol boshlanadi. Boshqa manbalardan kelgan havolalar baribir so'raydi."
   },
   "about": {
     "title": "Haqida",

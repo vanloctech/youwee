@@ -195,5 +195,14 @@
     "chooseProfile": "Brauzer profilini tanlash",
     "openPrivacySettings": "Maxfiylik sozlamalarini ochish",
     "dismiss": "Yopish"
+  },
+  "externalRequest": {
+    "title": "Yuklab olish boshlansinmi?",
+    "message": "{{source}} {{host}} saytidan darhol yuklab olishni boshlamoqchi.\n\nHavola allaqachon navbatda. Hozir boshlansinmi yoki navbatda qolsinmi?",
+    "sourceExtension": "Youwee brauzer kengaytmasi",
+    "sourceUnknown": "Tashqi havola",
+    "alwaysStart": "Doim boshlash",
+    "startNow": "Hozir boshlash",
+    "queueOnly": "Faqat navbatga"
   }
 }

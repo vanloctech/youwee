@@ -195,5 +195,14 @@
     "chooseProfile": "Tarayıcı profilini seç",
     "openPrivacySettings": "Gizlilik ayarlarını aç",
     "dismiss": "Kapat"
+  },
+  "externalRequest": {
+    "title": "İndirme başlatılsın mı?",
+    "message": "{{source}}, {{host}} adresinden hemen indirmeye başlamak istiyor.\n\nBağlantı zaten kuyrukta. Şimdi başlatılsın mı, yoksa kuyrukta mı kalsın?",
+    "sourceExtension": "Youwee tarayıcı uzantısı",
+    "sourceUnknown": "Harici bir bağlantı",
+    "alwaysStart": "Her zaman başlat",
+    "startNow": "Şimdi başlat",
+    "queueOnly": "Yalnızca kuyruğa ekle"
   }
 }

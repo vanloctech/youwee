@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "Installed via system package at {{path}}.",
     "cliNoteUnsupported": "CLI install is not supported on this platform.",
     "cliGuide": "CLI usage guide",
-    "cliOpenGuide": "Open CLI guide"
+    "cliOpenGuide": "Open CLI guide",
+    "autoStart": "Start extension downloads without asking",
+    "autoStartDesc": "When you click Download now in the browser extension, start right away instead of asking first. Links from other sources still ask."
   },
   "about": {
     "title": "About",

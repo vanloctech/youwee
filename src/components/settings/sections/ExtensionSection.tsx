@@ -1,6 +1,13 @@
 import { BookOpen, Download, ExternalLink, Puzzle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
+import {
+  loadExtensionAutoStart,
+  onExtensionAutoStartChange,
+  saveExtensionAutoStart,
+} from '@/lib/extension-autostart';
 import { cn } from '@/lib/utils';
 import { SettingsCard, SettingsRow, SettingsSection } from '../SettingsSection';
 
@@ -24,6 +31,9 @@ const actionButtonClass = cn(
 
 export function ExtensionSection({ highlightId }: ExtensionSectionProps) {
   const { t } = useTranslation('settings');
+  const [autoStart, setAutoStart] = useState(loadExtensionAutoStart);
+
+  useEffect(() => onExtensionAutoStartChange(setAutoStart), []);
 
   return (
     <div className="space-y-8">
@@ -112,6 +122,12 @@ export function ExtensionSection({ highlightId }: ExtensionSectionProps) {
               <span>{t('extension.openGuide')}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+          </SettingsRow>
+        </SettingsCard>
+
+        <SettingsCard id="extension-autostart" highlight={highlightId === 'extension-autostart'}>
+          <SettingsRow label={t('extension.autoStart')} description={t('extension.autoStartDesc')}>
+            <Switch checked={autoStart} onCheckedChange={saveExtensionAutoStart} />
           </SettingsRow>
         </SettingsCard>
 

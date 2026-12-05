@@ -288,6 +288,13 @@ export const SEARCHABLE_SETTINGS: SearchableSetting[] = [
     section: 'extension',
   },
   {
+    id: 'extension-autostart',
+    labelKey: 'extension.autoStart',
+    descriptionKey: 'extension.autoStartDesc',
+    keywords: ['download now', 'ask', 'confirm', 'prompt', 'auto start', 'popup'],
+    section: 'extension',
+  },
+  {
     id: 'extension-install',
     labelKey: 'extension.installSteps',
     descriptionKey: 'extension.guideDesc',

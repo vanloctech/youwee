@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "システムパッケージ経由で {{path}} にインストールされています。",
     "cliNoteUnsupported": "このプラットフォームでは CLI のインストールはサポートされていません。",
     "cliGuide": "CLI の使用ガイド",
-    "cliOpenGuide": "CLI ガイドを開く"
+    "cliOpenGuide": "CLI ガイドを開く",
+    "autoStart": "拡張機能からのダウンロードを確認なしで開始",
+    "autoStartDesc": "ブラウザ拡張機能で「今すぐダウンロード」を押したとき、確認せずにすぐ開始します。他のソースからのリンクは引き続き確認します。"
   },
   "about": {
     "title": "このアプリについて",

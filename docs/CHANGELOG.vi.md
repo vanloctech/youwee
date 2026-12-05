@@ -19,6 +19,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Gallery trong Thư viện** - Mỗi link gallery giờ là một mục trong Thư viện, đặt tên theo thư mục (ví dụ `instagram/username`) với dung lượng thật thay vì "Không rõ". Mở thư mục sẽ mở đúng thư mục đó, và Tải lại từ Thư viện dùng gallery-dl thay vì yt-dlp
 - **Dừng tải ở Kênh** - Nút Dừng tải ở trang Kênh giờ dừng cả hàng đợi. Trước đây chỉ video đang tải bị dừng (báo lỗi) còn các video đã chọn tiếp theo vẫn tiếp tục tải. Video bị dừng sẽ trở về trạng thái chưa tải
 - **File tạm sau khi dừng** - Dừng tải giờ xóa các file dở dang yt-dlp để lại (`.part`, `.ytdl`, fragment và luồng video/âm thanh chưa ghép) trong thư mục tải
+- **Hộp thoại khi tải từ extension** - Hộp thoại "External request … wants to start downloading immediately" giờ hoạt động đúng. Trước đây bấm nút nào thì video cũng bắt đầu tải, và từ bản 0.21 hộp thoại hiện ra ở mọi lần tải. Link gửi từ extension được thêm vào hàng đợi trước, sau đó bạn chọn Luôn tải ngay, Tải ngay hoặc Chỉ thêm vào hàng đợi. Chọn Luôn tải ngay (hoặc bật công tắc mới Cài đặt → Extension → Tải từ extension không cần hỏi) để không hỏi lại với extension trình duyệt
 
 ## [0.21.0] - 2026-11-13
 

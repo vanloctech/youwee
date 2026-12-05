@@ -195,5 +195,14 @@
     "chooseProfile": "เลือกโปรไฟล์เบราว์เซอร์",
     "openPrivacySettings": "เปิดการตั้งค่าความเป็นส่วนตัว",
     "dismiss": "ปิด"
+  },
+  "externalRequest": {
+    "title": "เริ่มดาวน์โหลดหรือไม่?",
+    "message": "{{source}} ต้องการเริ่มดาวน์โหลดจาก {{host}} ทันที\n\nลิงก์อยู่ในคิวแล้ว จะเริ่มตอนนี้หรือเก็บไว้ในคิว?",
+    "sourceExtension": "ส่วนขยายเบราว์เซอร์ Youwee",
+    "sourceUnknown": "ลิงก์ภายนอก",
+    "alwaysStart": "เริ่มเสมอ",
+    "startNow": "เริ่มตอนนี้",
+    "queueOnly": "เพิ่มในคิวเท่านั้น"
   }
 }

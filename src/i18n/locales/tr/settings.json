@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "{{path}} adresindeki sistem paketi aracılığıyla yüklenir.",
     "cliNoteUnsupported": "CLI kurulumu bu platformda desteklenmiyor.",
     "cliGuide": "CLI kullanım kılavuzu",
-    "cliOpenGuide": "CLI kılavuzunu aç"
+    "cliOpenGuide": "CLI kılavuzunu aç",
+    "autoStart": "Uzantı indirmelerini sormadan başlat",
+    "autoStartDesc": "Tarayıcı uzantısında Şimdi indir'e tıkladığınızda önce sormak yerine hemen başlar. Diğer kaynaklardan gelen bağlantılar yine sorar."
   },
   "about": {
     "title": "Hakkında",

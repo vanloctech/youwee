@@ -792,7 +792,9 @@
     "cliNoteLinuxSystemInstalled": "Instalado pelo pacote do sistema em {{path}}.",
     "cliNoteUnsupported": "A instalação automática da CLI não é compatível com esta plataforma.",
     "cliGuide": "Guia de uso da CLI",
-    "cliOpenGuide": "Abrir guia da CLI"
+    "cliOpenGuide": "Abrir guia da CLI",
+    "autoStart": "Iniciar downloads da extensão sem perguntar",
+    "autoStartDesc": "Ao clicar em Baixar agora na extensão do navegador, o download começa imediatamente em vez de perguntar. Links de outras origens continuam perguntando."
   },
   "about": {
     "title": "Sobre Nós",

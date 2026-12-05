@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Gallery in Library** - A gallery download now shows in the Library as one entry per link, named after its folder (e.g. `instagram/username`) with the real size instead of "Unknown". Open folder goes to that folder, and Re-download from the Library uses gallery-dl instead of yt-dlp
 - **Stop in Channels** - Stop download on the Channels page now stops the whole queue. Before, only the current video stopped (marked as failed) and the next selected videos kept downloading. Stopped videos go back to not downloaded
 - **Partial files after stopping** - Stopping downloads now removes the partial files yt-dlp leaves behind (`.part`, `.ytdl`, fragments and unmerged video/audio streams) from the download folder
+- **Extension download prompt** - The "External request … wants to start downloading immediately" popup now actually works. Before, the download started no matter which button you pressed, and since 0.21 the popup showed on every download. Links you send are added to the queue first, then you can choose Always start, Start now, or Queue only. Always start (or the new Settings → Extension → Start extension downloads without asking toggle) stops the popup for the browser extension
 
 ## [0.21.0] - 2026-11-13
 
