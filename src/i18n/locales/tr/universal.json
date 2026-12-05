@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "Canlı henüz başlamadı",
       "schedule": "Takvim"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer ve iş parçacıkları",
+      "hlsHint": "Bu doğrudan bir .m3u8 bağlantısı. Birçok site, videoyu izlediğiniz sayfayı Referer olarak ister.",
+      "referer": "Referer (videoyu izlediğiniz sayfa)",
+      "refererHint": "Bağlantı onsuz iniyorsa boş bırakın. .m3u8 bağlantıları için videoyu oynatan sayfanın adresini yapıştırın.",
+      "refererInvalid": "Tam bir http(s) adresi girin.",
+      "threads": "Parça iş parçacıkları",
+      "threadsDefault": "Varsayılan",
+      "threadsHint": "Daha az iş parçacığı daha yavaş indirir ama daha az engellenir (HTTP 403). Site indirmeyi engellerse ve otomatik yeniden deneme açıksa, Youwee en az 30 sn bekler ve daha az iş parçacığıyla devam eder.",
+      "threadsShort": "{{count}} iş parçacığı",
+      "apply": "Uygula",
+      "clear": "Temizle"
     }
   },
   "actions": {

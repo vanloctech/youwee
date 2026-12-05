@@ -60,6 +60,7 @@ export function UniversalPage({ onNavigateToSettings }: UniversalPageProps) {
     retryFailedDownload,
     updateItemTimeRange,
     updateItemSubtitles,
+    updateItemStreamOptions,
     selectItemOutputFolder,
     renameCompletedItem,
   } = useUniversal();
@@ -158,6 +159,7 @@ export function UniversalPage({ onNavigateToSettings }: UniversalPageProps) {
             onRemove={removeItem}
             onUpdateTimeRange={updateItemTimeRange}
             onUpdateSubtitles={updateItemSubtitles}
+            onUpdateStreamOptions={updateItemStreamOptions}
             onSelectOutputFolder={selectItemOutputFolder}
             onRename={renameCompletedItem}
             onClearCompleted={clearCompleted}

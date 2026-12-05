@@ -33,6 +33,16 @@ import {
 } from '@/lib/download-retry';
 import { refreshItemPluginWorkflowSnapshots } from '@/lib/download-settings';
 import {
+  applyItemStreamOptions,
+  HLS_FORBIDDEN_RETRY_DELAY_SECONDS,
+  type ItemStreamOptions,
+  isForbiddenDownloadError,
+  isHlsManifestUrl,
+  normalizeItemFragmentThreads,
+  normalizeItemReferer,
+  reduceFragmentThreads,
+} from '@/lib/item-stream-options';
+import {
   buildCookieProxyInvokeOptions,
   loadCookieSettings,
   loadProxySettings,
@@ -263,6 +273,7 @@ export interface UniversalContextType {
   retryFailedDownload: (itemId: string) => void;
   // Per-item time range
   updateItemTimeRange: (id: string, start?: string, end?: string) => void;
+  updateItemStreamOptions: (id: string, options: ItemStreamOptions) => void;
   updateItemSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
   selectItemOutputFolder: (id: string) => Promise<void>;
   // Rename completed file
@@ -844,6 +855,25 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updateItemStreamOptions = useCallback((id: string, options: ItemStreamOptions) => {
+    setItems((items) => {
+      const nextItems = items.map((item) => {
+        if (item.id !== id || !item.settings) return item;
+        const settings = item.settings as ItemUniversalSettings;
+        return {
+          ...item,
+          settings: {
+            ...settings,
+            referer: normalizeItemReferer(options.referer),
+            concurrentFragments: normalizeItemFragmentThreads(options.concurrentFragments),
+          },
+        };
+      });
+      itemsRef.current = nextItems;
+      return nextItems;
+    });
+  }, []);
+
   const updateItemSubtitles = useCallback(
     (id: string, subtitleMode: SubtitleMode, subtitleLangs: string[]) => {
       setItems((items) => {
@@ -1023,8 +1053,19 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       );
 
       let retryIndex = 0;
+      const isHls = isHlsManifestUrl(item.url);
+      // Lowered after an HLS host refuses the download with 403.
+      let fragmentThreadsOverride: number | undefined;
 
       while (isDownloadingRef.current) {
+        const streamOptions = applyItemStreamOptions(
+          itemSettings?.ytdlpAdvancedOptionsEnabled ?? advancedSettings.ytdlpAdvancedOptionsEnabled,
+          itemSettings?.ytdlpAdvancedOptions ?? advancedSettings.ytdlpAdvancedOptions,
+          {
+            referer: itemSettings?.referer,
+            concurrentFragments: fragmentThreadsOverride ?? itemSettings?.concurrentFragments,
+          },
+        );
         setItems((items) =>
           items.map((i) =>
             i.id === item.id
@@ -1088,11 +1129,9 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
             // External downloader settings (from item snapshot, fallback to global settings)
             useAria2: itemSettings?.useAria2 ?? advancedSettings.useAria2,
             aria2Args: itemSettings?.aria2Args ?? advancedSettings.aria2Args,
-            ytdlpAdvancedOptionsEnabled:
-              itemSettings?.ytdlpAdvancedOptionsEnabled ??
-              advancedSettings.ytdlpAdvancedOptionsEnabled,
-            ytdlpAdvancedOptions:
-              itemSettings?.ytdlpAdvancedOptions ?? advancedSettings.ytdlpAdvancedOptions,
+            // Item referer / fragment threads override the matching global options
+            ytdlpAdvancedOptionsEnabled: streamOptions.enabled,
+            ytdlpAdvancedOptions: streamOptions.options,
             // SponsorBlock settings
             sponsorblockRemove: sponsorBlockArgs.remove,
             sponsorblockMark: sponsorBlockArgs.mark,
@@ -1166,12 +1205,15 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
             );
             return;
           }
+          // HLS hosts often throttle with 403: wait, then resume with fewer fragment threads.
+          const isHlsForbidden = isHls && isForbiddenDownloadError(parsedError.message);
           const canRetry =
             isDownloadingRef.current &&
             autoRetryEnabled &&
             retryIndex < maxRetries &&
-            !isNonRetryableError(parsedError.message, parsedError.code) &&
-            isRetryableError(parsedError.message, parsedError.code, parsedError.retryable);
+            (isHlsForbidden ||
+              (!isNonRetryableError(parsedError.message, parsedError.code) &&
+                isRetryableError(parsedError.message, parsedError.code, parsedError.retryable)));
 
           if (!canRetry) {
             enqueueFailedWorkflowForItem(item, itemSettings);
@@ -1192,6 +1234,17 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
           }
 
           retryIndex += 1;
+          const delaySeconds = isHlsForbidden
+            ? Math.max(retryDelaySeconds, HLS_FORBIDDEN_RETRY_DELAY_SECONDS)
+            : retryDelaySeconds;
+          if (isHlsForbidden) {
+            const currentThreads = normalizeItemFragmentThreads(
+              streamOptions.enabled
+                ? streamOptions.options.find((option) => option.id === 'concurrentFragments')?.value
+                : undefined,
+            );
+            fragmentThreadsOverride = reduceFragmentThreads(currentThreads);
+          }
           setItems((items) =>
             items.map((i) =>
               i.id === item.id
@@ -1203,8 +1256,8 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
                     retryState: {
                       retryIndex,
                       maxRetries,
-                      delaySeconds: retryDelaySeconds,
-                      remainingSeconds: retryDelaySeconds,
+                      delaySeconds,
+                      remainingSeconds: delaySeconds,
                     },
                   }
                 : i,
@@ -1212,7 +1265,7 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
           );
 
           const shouldContinue = await waitWithCancellation(
-            retryDelaySeconds * 1000,
+            delaySeconds * 1000,
             () => !isDownloadingRef.current,
             (remainingSeconds) => {
               setItems((items) =>
@@ -1504,6 +1557,7 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       retryFailedDownload,
       // Per-item time range
       updateItemTimeRange,
+      updateItemStreamOptions,
       updateItemSubtitles,
       selectItemOutputFolder,
       renameCompletedItem,
@@ -1541,6 +1595,7 @@ export function UniversalProvider({ children }: { children: ReactNode }) {
       clearCookieError,
       retryFailedDownload,
       updateItemTimeRange,
+      updateItemStreamOptions,
       updateItemSubtitles,
       selectItemOutputFolder,
       renameCompletedItem,

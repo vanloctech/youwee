@@ -12,6 +12,8 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Chọn phụ đề cho từng video** - Mỗi mục đang chờ trong hàng đợi giờ có nút Phụ đề liệt kê đúng các track phụ đề mà video có (do người đăng tải lên, tạo tự động và dịch máy), để chọn chính xác ngôn ngữ như `zh-TW` hay `en-US` cho video đó thay vì danh sách cố định trong CC
 - **Phụ đề ở trang Universal** - Trang Universal giờ có cài đặt phụ đề CC giống trang YouTube, kèm nút Phụ đề cho từng video, để tải phụ đề từ các trang web khác
 - **Chọn nhiều mục trong Thư viện** - Thư viện giờ có nút Chọn: tích từng mục hoặc Chọn tất cả, rồi xóa tất cả một lần, có thể xóa luôn file media
+- **Referer và số luồng cho từng link** - Mục đang chờ ở trang Universal có nút Referer mới để nhập trang đang phát video (nhiều link `.m3u8` trực tiếp cần cái này) và số luồng tải đoạn, chỉ áp dụng cho link đó. Trước đây chỉ có trong tùy chọn nâng cao chung, áp dụng cho mọi lượt tải. Nút được làm nổi bật với link `.m3u8`
+- **Tải tiếp link .m3u8 bị chặn tạm thời** - Với link `.m3u8` trực tiếp, yt-dlp giờ thử lại đoạn lỗi tối đa 10 lần, chờ lâu dần (tối đa 30 giây), nên vẫn tải tiếp được khi trang tạm chặn bằng HTTP 403. Nếu vẫn lỗi 403 và đã bật tự thử lại, Youwee chờ ít nhất 30 giây rồi tải tiếp với một nửa số luồng
 
 ### Sửa lỗi
 - **Cookie Safari** - Chọn Safari làm trình duyệt lấy cookie không còn báo lỗi "custom safari cookies database not found". Trước đây Youwee gửi kèm tên profile còn sót lại từ trình duyệt khác (`safari:Default`), khiến yt-dlp hiểu nhầm đó là đường dẫn file cookie. Giờ Safari luôn dùng kho cookie mặc định, và khi đổi trình duyệt thì profile được đặt lại để trình duyệt mới tự chọn profile của nó

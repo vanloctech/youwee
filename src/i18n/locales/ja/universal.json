@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "ライブ配信はまだ開始されていません",
       "schedule": "スケジュール"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer とスレッド",
+      "hlsHint": "これは .m3u8 の直リンクです。多くのサイトでは、動画を再生していたページを Referer に指定する必要があります。",
+      "referer": "Referer（動画を再生していたページ）",
+      "refererHint": "なくてもダウンロードできる場合は空欄のままにします。.m3u8 リンクの場合は、動画を再生するページのアドレスを貼り付けてください。",
+      "refererInvalid": "完全な http(s) アドレスを入力してください。",
+      "threads": "フラグメントのスレッド数",
+      "threadsDefault": "デフォルト",
+      "threadsHint": "スレッドが少ないほど遅くなりますが、ブロック（HTTP 403）されにくくなります。サイトにブロックされ、自動再試行がオンの場合、Youwee は 30 秒以上待ってからスレッド数を減らして続行します。",
+      "threadsShort": "{{count}} スレッド",
+      "apply": "適用",
+      "clear": "クリア"
     }
   },
   "actions": {

@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "直播尚未开始",
       "schedule": "定时"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer 和线程",
+      "hlsHint": "这是 .m3u8 直链。许多网站需要把播放页面地址作为 Referer。",
+      "referer": "Referer（播放页面地址）",
+      "refererHint": "如果不需要也能下载可留空。对于 .m3u8 链接，请粘贴播放该视频的页面地址。",
+      "refererInvalid": "请输入完整的 http(s) 地址。",
+      "threads": "分片线程数",
+      "threadsDefault": "默认",
+      "threadsHint": "线程越少下载越慢，但越不容易被拦截（HTTP 403）。如果下载被网站拦截且已开启自动重试，Youwee 会至少等待 30 秒，然后以更少的线程继续下载。",
+      "threadsShort": "{{count}} 线程",
+      "apply": "应用",
+      "clear": "清除"
     }
   },
   "actions": {

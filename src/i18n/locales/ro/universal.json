@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "Live nu a început încă",
       "schedule": "Program"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer și fire",
+      "hlsHint": "Acesta este un link .m3u8 direct. Multe site-uri cer ca Referer pagina pe care ai urmărit videoclipul.",
+      "referer": "Referer (pagina pe care urmărești videoclipul)",
+      "refererHint": "Lasă gol dacă linkul se descarcă și fără. Pentru linkuri .m3u8, lipește adresa paginii care redă videoclipul.",
+      "refererInvalid": "Introdu o adresă http(s) completă.",
+      "threads": "Fire pentru fragmente",
+      "threadsDefault": "Implicit",
+      "threadsHint": "Mai puține fire descarcă mai încet, dar sunt blocate mai rar (HTTP 403). Dacă site-ul blochează descărcarea și reîncercarea automată este activă, Youwee așteaptă cel puțin 30 s și continuă cu mai puține fire.",
+      "threadsShort": "{{count}} fire",
+      "apply": "Aplică",
+      "clear": "Șterge"
     }
   },
   "actions": {
