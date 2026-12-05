@@ -7,6 +7,10 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Sửa lỗi
+
+- **Icon bộ cài Windows** - File cài đặt `.exe` trên Windows giờ dùng icon Youwee thay cho icon mặc định của NSIS
+
 ## [0.22.0] - 2026-12-05
 
 ### Thêm mới
