@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "Đã được cài qua gói hệ thống tại {{path}}.",
     "cliNoteUnsupported": "Nền tảng này chưa hỗ trợ cài CLI tự động.",
     "cliGuide": "Hướng dẫn dùng CLI",
-    "cliOpenGuide": "Mở hướng dẫn CLI"
+    "cliOpenGuide": "Mở hướng dẫn CLI",
+    "autoStart": "Tải từ extension không cần hỏi",
+    "autoStartDesc": "Khi bấm Tải ngay trong extension trình duyệt, Youwee bắt đầu tải luôn thay vì hỏi trước. Liên kết từ nguồn khác vẫn sẽ hỏi."
   },
   "about": {
     "title": "Giới thiệu",

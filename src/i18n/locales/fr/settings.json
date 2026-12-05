@@ -792,7 +792,9 @@
     "cliNoteLinuxSystemInstalled": "Installée via le paquet système dans {{path}}.",
     "cliNoteUnsupported": "L'installation automatique du CLI n'est pas prise en charge sur cette plateforme.",
     "cliGuide": "Guide d'utilisation du CLI",
-    "cliOpenGuide": "Ouvrir le guide CLI"
+    "cliOpenGuide": "Ouvrir le guide CLI",
+    "autoStart": "Démarrer les téléchargements de l'extension sans demander",
+    "autoStartDesc": "Quand vous cliquez sur Télécharger maintenant dans l'extension, le téléchargement démarre directement au lieu de demander. Les liens d'autres sources demandent toujours."
   },
   "about": {
     "title": "À propos",

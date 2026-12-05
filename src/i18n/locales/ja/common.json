@@ -195,5 +195,14 @@
     "chooseProfile": "ブラウザープロファイルを選ぶ",
     "openPrivacySettings": "プライバシー設定を開く",
     "dismiss": "閉じる"
+  },
+  "externalRequest": {
+    "title": "ダウンロードを開始しますか？",
+    "message": "{{source}} が {{host}} からのダウンロードをすぐに開始しようとしています。\n\nリンクはすでにキューに追加されています。今すぐ開始しますか、それともキューに残しますか？",
+    "sourceExtension": "Youwee ブラウザ拡張機能",
+    "sourceUnknown": "外部リンク",
+    "alwaysStart": "常に開始",
+    "startNow": "今すぐ開始",
+    "queueOnly": "キューのみ"
   }
 }

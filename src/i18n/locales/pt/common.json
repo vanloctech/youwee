@@ -195,5 +195,14 @@
     "chooseProfile": "Escolher perfil do navegador",
     "openPrivacySettings": "Abrir ajustes de privacidade",
     "dismiss": "Fechar"
+  },
+  "externalRequest": {
+    "title": "Iniciar download?",
+    "message": "{{source}} quer começar a baixar de {{host}} agora.\n\nO link já está na fila. Iniciar agora ou deixar na fila?",
+    "sourceExtension": "A extensão de navegador do Youwee",
+    "sourceUnknown": "Um link externo",
+    "alwaysStart": "Sempre iniciar",
+    "startNow": "Iniciar agora",
+    "queueOnly": "Só na fila"
   }
 }

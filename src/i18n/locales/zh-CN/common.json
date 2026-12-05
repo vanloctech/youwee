@@ -195,5 +195,14 @@
     "chooseProfile": "选择浏览器配置文件",
     "openPrivacySettings": "打开隐私设置",
     "dismiss": "关闭"
+  },
+  "externalRequest": {
+    "title": "开始下载？",
+    "message": "{{source}} 想立即从 {{host}} 开始下载。\n\n链接已加入队列。现在开始，还是留在队列中？",
+    "sourceExtension": "Youwee 浏览器扩展",
+    "sourceUnknown": "外部链接",
+    "alwaysStart": "始终开始",
+    "startNow": "立即开始",
+    "queueOnly": "仅加入队列"
   }
 }

@@ -195,5 +195,14 @@
     "chooseProfile": "Alege profilul browserului",
     "openPrivacySettings": "Deschide setările de confidențialitate",
     "dismiss": "Închide"
+  },
+  "externalRequest": {
+    "title": "Pornești descărcarea?",
+    "message": "{{source}} vrea să înceapă imediat descărcarea de pe {{host}}.\n\nLinkul este deja în coadă. Pornești acum sau îl lași în coadă?",
+    "sourceExtension": "Extensia de browser Youwee",
+    "sourceUnknown": "Un link extern",
+    "alwaysStart": "Pornește mereu",
+    "startNow": "Pornește acum",
+    "queueOnly": "Doar în coadă"
   }
 }

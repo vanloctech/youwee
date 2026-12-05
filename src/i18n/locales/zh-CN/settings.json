@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "已通过系统包安装在 {{path}}。",
     "cliNoteUnsupported": "当前平台不支持自动安装 CLI。",
     "cliGuide": "CLI 使用指南",
-    "cliOpenGuide": "打开 CLI 指南"
+    "cliOpenGuide": "打开 CLI 指南",
+    "autoStart": "扩展下载无需询问",
+    "autoStartDesc": "在浏览器扩展中点击“立即下载”时直接开始，不再先询问。来自其他来源的链接仍会询问。"
   },
   "about": {
     "title": "关于",

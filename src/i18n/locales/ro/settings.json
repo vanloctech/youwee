@@ -865,7 +865,9 @@
     "cliNoteLinuxSystemInstalled": "Instalat prin pachetul de sistem la {{path}}.",
     "cliNoteUnsupported": "Instalarea CLI nu este acceptată pe această platformă.",
     "cliGuide": "Ghid de utilizare CLI",
-    "cliOpenGuide": "Deschideți ghidul CLI"
+    "cliOpenGuide": "Deschideți ghidul CLI",
+    "autoStart": "Pornește descărcările din extensie fără să întrebe",
+    "autoStartDesc": "Când apeși Descarcă acum în extensia browserului, descărcarea pornește imediat în loc să întrebe. Linkurile din alte surse vor întreba în continuare."
   },
   "about": {
     "title": "Despre",

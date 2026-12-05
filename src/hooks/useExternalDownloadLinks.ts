@@ -1,10 +1,13 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrent, onOpenUrl } from '@tauri-apps/plugin-deep-link';
+import { message } from '@tauri-apps/plugin-dialog';
 import { type MutableRefObject, useCallback, useEffect, useRef } from 'react';
 import type { Page } from '@/components/layout';
 import { useDownload } from '@/contexts/download-context';
 import { useUniversal } from '@/contexts/universal-context';
+import i18n from '@/i18n';
+import { loadExtensionAutoStart, saveExtensionAutoStart } from '@/lib/extension-autostart';
 import {
   type ExternalLinkAction,
   type ExternalLinkTarget,
@@ -181,9 +184,73 @@ export function useExternalDownloadLinks(
   const externalDedupRef = useRef<Map<string, number>>(new Map());
   const externalRequestRateRef = useRef<number[]>([]);
   const externalApprovalCacheRef = useRef<Map<string, number>>(new Map());
+  const pendingApprovalRef = useRef<Map<string, Promise<boolean>>>(new Map());
 
   downloadRef.current = download;
   universalRef.current = universal;
+
+  // Ask before an external "Download now" starts the queue. The answer is awaited, so
+  // "Queue only" really leaves the item waiting in the queue.
+  const confirmExternalAutoStart = useCallback(
+    async (request: ExternalDownloadRequest): Promise<boolean> => {
+      const fromExtension = isTrustedExternalSource(request.source);
+      if (fromExtension && loadExtensionAutoStart()) return true;
+
+      const host = (() => {
+        try {
+          return new URL(request.url).hostname;
+        } catch {
+          return request.url;
+        }
+      })();
+      const approvalKey = `${host}:${request.source ?? 'unknown'}`;
+      if ((externalApprovalCacheRef.current.get(approvalKey) ?? 0) > Date.now()) return true;
+
+      // Several links can arrive at once; show one prompt and share its answer.
+      const pending = pendingApprovalRef.current.get(approvalKey);
+      if (pending) return pending;
+
+      const prompt = (async () => {
+        const sourceLabel = fromExtension
+          ? i18n.t('common:externalRequest.sourceExtension')
+          : i18n.t('common:externalRequest.sourceUnknown');
+        const alwaysLabel = i18n.t('common:externalRequest.alwaysStart');
+        const startLabel = i18n.t('common:externalRequest.startNow');
+        const queueLabel = i18n.t('common:externalRequest.queueOnly');
+        const text = i18n.t('common:externalRequest.message', { source: sourceLabel, host });
+        try {
+          const result = await message(text, {
+            title: i18n.t('common:externalRequest.title'),
+            kind: 'info',
+            buttons: fromExtension
+              ? { yes: alwaysLabel, no: startLabel, cancel: queueLabel }
+              : { ok: startLabel, cancel: queueLabel },
+          });
+          if (fromExtension && (result === alwaysLabel || result === 'Yes')) {
+            saveExtensionAutoStart(true);
+            return true;
+          }
+          const startNow = fromExtension
+            ? result === startLabel || result === 'No'
+            : result === startLabel || result === 'Ok';
+          if (startNow) {
+            externalApprovalCacheRef.current.set(approvalKey, Date.now() + 30_000);
+          }
+          return startNow;
+        } catch {
+          return false;
+        }
+      })();
+
+      pendingApprovalRef.current.set(approvalKey, prompt);
+      try {
+        return await prompt;
+      } finally {
+        pendingApprovalRef.current.delete(approvalKey);
+      }
+    },
+    [],
+  );
 
   const handleExternalDownloadRequest = useCallback(
     async (request: ExternalDownloadRequest) => {
@@ -214,68 +281,33 @@ export function useExternalDownloadLinks(
         }
       }
 
-      let allowAutoStart = request.action === 'download_now';
-      if (allowAutoStart && !request.trustedLocal) {
-        const host = (() => {
-          try {
-            return new URL(request.url).hostname;
-          } catch {
-            return 'this page';
-          }
-        })();
-        const approvalKey = `${host}:${request.source ?? 'unknown'}`;
-        const approvedUntil = externalApprovalCacheRef.current.get(approvalKey) ?? 0;
-        if (approvedUntil <= now) {
-          const sourceLabel = isTrustedExternalSource(request.source)
-            ? request.source
-            : 'unknown source';
-          const confirmed = window.confirm(
-            `External request from ${sourceLabel} wants to start downloading immediately for ${host}.\n\nPress OK to start now, or Cancel to only add this item to queue.`,
-          );
-          if (!confirmed) {
-            allowAutoStart = false;
-          } else {
-            externalApprovalCacheRef.current.set(approvalKey, now + 30_000);
-          }
-        }
-      }
-
       const routeTarget =
         request.target === 'auto'
           ? isYouTubeUrl(request.url)
             ? 'youtube'
             : 'universal'
           : request.target;
-      if (routeTarget === 'youtube') {
-        const downloadApi = downloadRef.current;
-        setCurrentPage('youtube');
-        await downloadApi.enqueueExternalUrl(request.url, request.enqueueOptions);
+      const getApi = () => (routeTarget === 'youtube' ? downloadRef.current : universalRef.current);
 
-        if (allowAutoStart && !downloadApi.isDownloading && !startLockRef.current.youtube) {
-          startLockRef.current.youtube = true;
-          try {
-            await downloadApi.startDownload();
-          } finally {
-            startLockRef.current.youtube = false;
-          }
-        }
-        return;
-      }
+      // Queue first so the item shows up while the start prompt is open.
+      setCurrentPage(routeTarget);
+      await getApi().enqueueExternalUrl(request.url, request.enqueueOptions);
 
-      const universalApi = universalRef.current;
-      setCurrentPage('universal');
-      await universalApi.enqueueExternalUrl(request.url, request.enqueueOptions);
+      const allowAutoStart =
+        request.action === 'download_now' &&
+        (request.trustedLocal || (await confirmExternalAutoStart(request)));
+      if (!allowAutoStart) return;
 
-      if (allowAutoStart && !universalApi.isDownloading && !startLockRef.current.universal) {
-        startLockRef.current.universal = true;
-        try {
-          await universalApi.startDownload();
-        } finally {
-          startLockRef.current.universal = false;
-        }
+      const api = getApi();
+      if (api.isDownloading || startLockRef.current[routeTarget]) return;
+      startLockRef.current[routeTarget] = true;
+      try {
+        await api.startDownload();
+      } finally {
+        startLockRef.current[routeTarget] = false;
       }
     },
-    [setCurrentPage, startLockRef],
+    [confirmExternalAutoStart, setCurrentPage, startLockRef],
   );
 
   const handleExternalLink = useCallback(

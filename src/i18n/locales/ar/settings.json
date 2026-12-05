@@ -792,7 +792,9 @@
     "cliNoteLinuxSystemInstalled": "مثبت عبر حزمة النظام في {{path}}.",
     "cliNoteUnsupported": "التثبيت التلقائي لـ CLI غير مدعوم على هذه المنصة.",
     "cliGuide": "دليل استخدام CLI",
-    "cliOpenGuide": "فتح دليل CLI"
+    "cliOpenGuide": "فتح دليل CLI",
+    "autoStart": "بدء تنزيلات الإضافة دون سؤال",
+    "autoStartDesc": "عند النقر على تنزيل الآن في إضافة المتصفح، يبدأ التنزيل مباشرة بدل السؤال أولًا. الروابط من مصادر أخرى ستظل تسأل."
   },
   "about": {
     "title": "حول",

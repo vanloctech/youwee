@@ -195,5 +195,14 @@
     "chooseProfile": "Chọn profile trình duyệt",
     "openPrivacySettings": "Mở cài đặt Quyền riêng tư",
     "dismiss": "Bỏ qua"
+  },
+  "externalRequest": {
+    "title": "Bắt đầu tải?",
+    "message": "{{source}} muốn bắt đầu tải ngay từ {{host}}.\n\nLink đã được thêm vào hàng đợi. Tải ngay hay để trong hàng đợi?",
+    "sourceExtension": "Extension trình duyệt Youwee",
+    "sourceUnknown": "Một liên kết bên ngoài",
+    "alwaysStart": "Luôn tải ngay",
+    "startNow": "Tải ngay",
+    "queueOnly": "Chỉ thêm vào hàng đợi"
   }
 }

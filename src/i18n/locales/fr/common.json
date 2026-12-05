@@ -195,5 +195,14 @@
     "chooseProfile": "Choisir le profil du navigateur",
     "openPrivacySettings": "Ouvrir les réglages de confidentialité",
     "dismiss": "Fermer"
+  },
+  "externalRequest": {
+    "title": "Démarrer le téléchargement ?",
+    "message": "{{source}} veut lancer immédiatement un téléchargement depuis {{host}}.\n\nLe lien est déjà dans la file d'attente. Le lancer maintenant ou le laisser dans la file ?",
+    "sourceExtension": "L'extension de navigateur Youwee",
+    "sourceUnknown": "Un lien externe",
+    "alwaysStart": "Toujours démarrer",
+    "startNow": "Démarrer",
+    "queueOnly": "File d'attente seulement"
   }
 }

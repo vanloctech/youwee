@@ -195,5 +195,14 @@
     "chooseProfile": "Choose Browser Profile",
     "openPrivacySettings": "Open Privacy Settings",
     "dismiss": "Dismiss"
+  },
+  "externalRequest": {
+    "title": "Start download?",
+    "message": "{{source}} wants to start downloading from {{host}} right away.\n\nThe link is already in the queue. Start it now, or leave it in the queue?",
+    "sourceExtension": "The Youwee browser extension",
+    "sourceUnknown": "An external link",
+    "alwaysStart": "Always start",
+    "startNow": "Start now",
+    "queueOnly": "Queue only"
   }
 }
