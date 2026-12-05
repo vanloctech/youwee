@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Windows installer icon** - The Windows setup `.exe` now shows the Youwee icon instead of the default NSIS icon
+
 ## [0.22.0] - 2026-12-05
 
 ### Added

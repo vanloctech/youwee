@@ -54,6 +54,11 @@
     "macOS": {
       "minimumSystemVersion": "10.15"
     },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico"
+      }
+    },
     "createUpdaterArtifacts": true
   },
   "plugins": {
