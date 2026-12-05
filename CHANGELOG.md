@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-05
+
 ### Added
 - **Audio track language** - Choose which audio language to download for videos with multiple dubbed tracks, from a new Audio button next to CC in the YouTube quick settings: keep the Original track, use the first available language from your Preferred list, or keep several languages as separate tracks in one file (Multi-track). Each pending queue item also has an Audio track button that lists the languages that video actually has, so you can override the choice per video. When a video doesn't have the selected language, the original audio is downloaded
 - **Per-video subtitle picker** - Each pending queue item now has a Subtitles button that lists the subtitle tracks the video actually has (uploaded, auto-generated and auto-translated), so you can pick exact languages such as `zh-TW` or `en-US` for that video instead of the fixed list in CC
