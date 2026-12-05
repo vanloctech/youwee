@@ -162,6 +162,61 @@ fn append_subtitle_args(
     }
 }
 
+/// HLS hosts often answer a fast download with HTTP 403 and accept it again after a pause.
+/// For direct `.m3u8` links, retry each failed fragment more times and wait between tries
+/// (1s, 2s, 4s … up to 30s) so yt-dlp resumes the missing fragments instead of failing.
+const HLS_FRAGMENT_RETRIES: &str = "10";
+const HLS_FRAGMENT_RETRY_SLEEP: &str = "fragment:exp=1:30";
+
+fn is_hls_manifest_url(url: &str) -> bool {
+    reqwest::Url::parse(url)
+        .map(|parsed| parsed.path().to_ascii_lowercase().ends_with(".m3u8"))
+        .unwrap_or(false)
+}
+
+fn fragment_retry_args(url: &str) -> Vec<String> {
+    if is_hls_manifest_url(url) {
+        vec![
+            "--fragment-retries".to_string(),
+            HLS_FRAGMENT_RETRIES.to_string(),
+            "--retry-sleep".to_string(),
+            HLS_FRAGMENT_RETRY_SLEEP.to_string(),
+        ]
+    } else {
+        vec!["--fragment-retries".to_string(), "3".to_string()]
+    }
+}
+
+#[cfg(test)]
+mod fragment_retry_tests {
+    use super::*;
+
+    #[test]
+    fn hls_links_wait_between_fragment_retries() {
+        assert_eq!(
+            fragment_retry_args("https://cdn.example.com/v/index.M3U8?token=1"),
+            vec![
+                "--fragment-retries",
+                HLS_FRAGMENT_RETRIES,
+                "--retry-sleep",
+                HLS_FRAGMENT_RETRY_SLEEP,
+            ]
+        );
+    }
+
+    #[test]
+    fn other_links_keep_the_default_fragment_retries() {
+        assert_eq!(
+            fragment_retry_args("https://www.youtube.com/watch?v=abc"),
+            vec!["--fragment-retries", "3"]
+        );
+        assert_eq!(
+            fragment_retry_args("https://example.com/play?src=a.m3u8"),
+            vec!["--fragment-retries", "3"]
+        );
+    }
+}
+
 #[cfg(test)]
 mod subtitle_args_tests {
     use super::*;
@@ -1721,13 +1776,12 @@ pub async fn download_video(
         "--no-keep-fragments".to_string(),
         "--retries".to_string(),
         "3".to_string(),
-        "--fragment-retries".to_string(),
-        "3".to_string(),
         "--extractor-retries".to_string(),
         "2".to_string(),
         "--file-access-retries".to_string(),
         "2".to_string(),
     ];
+    args.extend(fragment_retry_args(&url));
     add_safe_filename_args(&mut args, Some(&sanitized_path));
     if has_filename_metadata {
         args.push("--output-na-placeholder".to_string());

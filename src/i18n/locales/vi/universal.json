@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "Live chưa bắt đầu",
       "schedule": "Lên lịch"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer & luồng",
+      "hlsHint": "Đây là link .m3u8 trực tiếp. Nhiều trang cần Referer là trang bạn đang xem video.",
+      "referer": "Referer (trang đang xem video)",
+      "refererHint": "Để trống nếu link tải được mà không cần. Với link .m3u8, dán địa chỉ trang đang phát video.",
+      "refererInvalid": "Nhập địa chỉ http(s) đầy đủ.",
+      "threads": "Số luồng tải đoạn",
+      "threadsDefault": "Mặc định",
+      "threadsHint": "Ít luồng thì tải chậm hơn nhưng ít bị chặn (HTTP 403). Nếu trang chặn khi đang tải và đã bật tự thử lại, Youwee chờ ít nhất 30 giây rồi tải tiếp với ít luồng hơn.",
+      "threadsShort": "{{count}} luồng",
+      "apply": "Áp dụng",
+      "clear": "Xóa"
     }
   },
   "actions": {

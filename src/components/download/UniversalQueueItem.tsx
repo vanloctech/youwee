@@ -22,11 +22,13 @@ import {
 } from 'lucide-react';
 import { type ChangeEvent, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { QueueItemStreamButton } from '@/components/download/QueueItemStreamButton';
 import { QueueItemSubtitleButton } from '@/components/download/QueueItemSubtitleButton';
 import { SchedulePopover } from '@/components/download/SchedulePopover';
 import { SimpleMarkdown } from '@/components/ui/simple-markdown';
 import { useAI } from '@/contexts/AIContext';
 import type { ScheduleConfig } from '@/hooks/useSchedule';
+import type { ItemStreamOptions } from '@/lib/item-stream-options';
 import { openFileLocation } from '@/lib/open-file-location';
 import type { DownloadItem, ItemUniversalSettings, SubtitleMode } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -113,6 +115,7 @@ interface UniversalQueueItemProps {
   onRemove: (id: string) => void;
   onUpdateTimeRange: (id: string, start?: string, end?: string) => void;
   onUpdateSubtitles: (id: string, mode: SubtitleMode, langs: string[]) => void;
+  onUpdateStreamOptions: (id: string, options: ItemStreamOptions) => void;
   onSelectOutputFolder: (id: string) => Promise<void>;
   onRename: (id: string, newName: string) => Promise<void>;
   onScheduleUpcomingLive?: (config: ScheduleConfig) => void;
@@ -125,6 +128,7 @@ export function UniversalQueueItem({
   onRemove,
   onUpdateTimeRange,
   onUpdateSubtitles,
+  onUpdateStreamOptions,
   onSelectOutputFolder,
   onRename,
   onScheduleUpcomingLive,
@@ -605,6 +609,18 @@ export function UniversalQueueItem({
                   ? `${itemSettings.timeRangeStart}-${itemSettings.timeRangeEnd}`
                   : t('queue.timeRange.title')}
               </button>
+            )}
+
+            {/* Referer / fragment threads (only when pending) */}
+            {isPending && itemSettings && (
+              <QueueItemStreamButton
+                itemId={item.id}
+                url={item.url}
+                referer={itemSettings.referer}
+                concurrentFragments={itemSettings.concurrentFragments}
+                disabled={disabled}
+                onUpdate={onUpdateStreamOptions}
+              />
             )}
 
             {/* Subtitle track button (only when pending, not for audio-only downloads) */}

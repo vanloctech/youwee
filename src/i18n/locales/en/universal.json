@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "Live has not started yet",
       "schedule": "Schedule"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer & threads",
+      "hlsHint": "This is a direct .m3u8 link. Many sites need the page you watched it on as Referer.",
+      "referer": "Referer (page you watched it on)",
+      "refererHint": "Leave empty if the link downloads without it. For .m3u8 links, paste the address of the page that plays the video.",
+      "refererInvalid": "Enter a full http(s) address.",
+      "threads": "Fragment threads",
+      "threadsDefault": "Default",
+      "threadsHint": "Fewer threads download slower but are less likely to be blocked (HTTP 403). If the site blocks the download and auto retry is on, Youwee waits at least 30s and continues with fewer threads.",
+      "threadsShort": "{{count}} threads",
+      "apply": "Apply",
+      "clear": "Clear"
     }
   },
   "actions": {

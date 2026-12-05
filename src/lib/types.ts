@@ -144,6 +144,10 @@ export interface ItemUniversalSettings {
   ytdlpAdvancedOptions: YtdlpAdvancedOption[];
   timeRangeStart?: string;
   timeRangeEnd?: string;
+  /** Page the stream is played on, sent as Referer (needed by many .m3u8 hosts). */
+  referer?: string;
+  /** Fragment threads for this item (yt-dlp --concurrent-fragments). */
+  concurrentFragments?: number;
   liveFromStart?: boolean;
   skipLive?: boolean;
   subtitleMode?: SubtitleMode;

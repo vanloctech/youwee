@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "Jonli efir hali boshlanmagan",
       "schedule": "Jadval"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer va oqimlar",
+      "hlsHint": "Bu to'g'ridan-to'g'ri .m3u8 havolasi. Ko'p saytlar videoni ko'rgan sahifangizni Referer sifatida talab qiladi.",
+      "referer": "Referer (videoni ko'rayotgan sahifa)",
+      "refererHint": "Havola usiz yuklansa, bo'sh qoldiring. .m3u8 havolalari uchun videoni ijro etayotgan sahifa manzilini joylang.",
+      "refererInvalid": "To'liq http(s) manzilini kiriting.",
+      "threads": "Fragment oqimlari",
+      "threadsDefault": "Standart",
+      "threadsHint": "Kamroq oqim sekinroq yuklaydi, lekin kamroq bloklanadi (HTTP 403). Sayt yuklashni bloklasa va avtomatik qayta urinish yoqilgan bo'lsa, Youwee kamida 30 soniya kutib, kamroq oqim bilan davom etadi.",
+      "threadsShort": "{{count}} oqim",
+      "apply": "Qo'llash",
+      "clear": "Tozalash"
     }
   },
   "actions": {

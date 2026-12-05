@@ -134,6 +134,20 @@
     "upcomingLive": {
       "hint": "El directo aún no ha comenzado",
       "schedule": "Programación"
+    },
+    "stream": {
+      "button": "Referer",
+      "title": "Referer e hilos",
+      "hlsHint": "Es un enlace .m3u8 directo. Muchos sitios necesitan como Referer la página donde viste el vídeo.",
+      "referer": "Referer (página donde viste el vídeo)",
+      "refererHint": "Déjalo vacío si el enlace se descarga sin él. Para enlaces .m3u8, pega la dirección de la página que reproduce el vídeo.",
+      "refererInvalid": "Introduce una dirección http(s) completa.",
+      "threads": "Hilos de fragmentos",
+      "threadsDefault": "Predeterminado",
+      "threadsHint": "Con menos hilos la descarga es más lenta, pero es menos probable que la bloqueen (HTTP 403). Si el sitio bloquea la descarga y el reintento automático está activado, Youwee espera al menos 30 s y continúa con menos hilos.",
+      "threadsShort": "{{count}} hilos",
+      "apply": "Aplicar",
+      "clear": "Borrar"
     }
   },
   "actions": {
