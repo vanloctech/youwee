@@ -150,6 +150,20 @@ Youwee 是一个本地工具，用于下载和处理用户提供的 URL 中的�
 
 👉 [https://www.infistar.cc/register?aff=6VX7D2Z3](https://www.infistar.cc/register?aff=6VX7D2Z3)
 
+<a href="https://mozhenzhen.com">
+  <img src="sponsors/mozhenzhen.png" alt="Youwee × 模真真：买 AI 前，先查模真真，比价、验真、看口碑" width="800">
+</a>
+
+**Youwee × 模真真 Mozhenzhen** | 买 AI 前，先查模真真：别花冤枉钱，怕买贵、怕假模型、怕被坑，一次看清
+
+- 🏷️ 比价：2000+ 模型同台比，35 万+ 渠道哪家便宜直接排好，覆盖官方、中转与按量计费价格
+- 🛡️ 验真：5000+ 中转站查假模型与真口碑，10 万份报告，怕掺假降智一查便知
+- 🛒 买号导航：1200+ 号商、2 万+ 商品，看清价格、发货与质保
+- 🎁 羊毛：免费额度、公益站与羊毛随时领，每天更新
+- ⭐ 全部免费：不卖任何 AI 服务，排名只看数据
+
+👉 [https://mozhenzhen.com](https://mozhenzhen.com)
+
 ## 从源码构建
 
 ### 环境要求

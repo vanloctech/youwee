@@ -151,6 +151,20 @@ Control Youwee remotely with Telegram commands such as add, download, queue, sta
 
 👉 [https://www.infistar.cc/register?aff=6VX7D2Z3](https://www.infistar.cc/register?aff=6VX7D2Z3)
 
+<a href="https://mozhenzhen.com">
+  <img src="docs/sponsors/mozhenzhen.png" alt="Youwee × Mozhenzhen (模真真): compare AI prices, verify model authenticity and reviews before you buy" width="800">
+</a>
+
+**Youwee × Mozhenzhen (模真真)** | Stop overpaying: compare prices, verify model authenticity and reviews before you buy AI
+
+- 🏷️ Price Check: 2,000+ models compared side by side, 350,000+ channels ranked from cheapest, official, relay and pay-as-you-go rates
+- 🛡️ Verification: 5,000+ relay services checked for fake or downgraded models, 100,000+ reports and real developer reviews
+- 🛒 Accounts & Top-Ups: 1,200+ sellers and 20,000+ items with upfront pricing, delivery speed and warranty
+- 🎁 Free Perks: free API credits and community hubs, updated daily
+- ⭐ Always free and data-driven: Mozhenzhen sells no AI services, rankings are based only on data
+
+👉 [https://mozhenzhen.com](https://mozhenzhen.com)
+
 ## Build from Source
 
 ### Prerequisites

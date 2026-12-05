@@ -150,6 +150,20 @@ Mở rộng Youwee bằng plugin `.ywp` đã ký cho workflow sau khi tải xong
 
 👉 [https://www.infistar.cc/register?aff=6VX7D2Z3](https://www.infistar.cc/register?aff=6VX7D2Z3)
 
+<a href="https://mozhenzhen.com">
+  <img src="sponsors/mozhenzhen.png" alt="Youwee × Mozhenzhen (模真真): so sánh giá AI, kiểm chứng mô hình thật và đánh giá trước khi mua" width="800">
+</a>
+
+**Youwee × Mozhenzhen (模真真)** | Đừng trả giá oan: so sánh giá, kiểm chứng mô hình thật và xem đánh giá trước khi mua AI
+
+- 🏷️ So sánh giá: hơn 2.000 mô hình đặt cạnh nhau, hơn 350.000 kênh xếp từ rẻ nhất, gồm giá chính thức, trung chuyển và trả theo lượng dùng
+- 🛡️ Kiểm chứng: hơn 5.000 dịch vụ trung chuyển được kiểm tra mô hình giả hoặc bị hạ cấp, hơn 100.000 báo cáo và đánh giá thật từ lập trình viên
+- 🛒 Tài khoản & nạp tiền: hơn 1.200 người bán, hơn 20.000 sản phẩm, công khai giá, tốc độ giao hàng và bảo hành
+- 🎁 Ưu đãi miễn phí: credit API miễn phí và các cộng đồng chia sẻ, cập nhật mỗi ngày
+- ⭐ Luôn miễn phí, chỉ dựa trên dữ liệu: Mozhenzhen không bán dịch vụ AI nào, xếp hạng chỉ dựa trên số liệu
+
+👉 [https://mozhenzhen.com](https://mozhenzhen.com)
+
 ## Xây dựng từ mã nguồn
 
 ### Yêu cầu
