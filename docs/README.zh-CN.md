@@ -150,7 +150,7 @@ Youwee 是一个本地工具，用于下载和处理用户提供的 URL 中的�
 
 👉 [https://www.infistar.cc/register?aff=6VX7D2Z3](https://www.infistar.cc/register?aff=6VX7D2Z3)
 
-<a href="https://mozhenzhen.com">
+<a href="https://mozhenzhen.com/go/youwee">
   <img src="sponsors/mozhenzhen.png" alt="Youwee × 模真真：买 AI 前，先查模真真，比价、验真、看口碑" width="800">
 </a>
 

@@ -150,7 +150,7 @@ Mở rộng Youwee bằng plugin `.ywp` đã ký cho workflow sau khi tải xong
 
 👉 [https://www.infistar.cc/register?aff=6VX7D2Z3](https://www.infistar.cc/register?aff=6VX7D2Z3)
 
-<a href="https://mozhenzhen.com">
+<a href="https://mozhenzhen.com/go/youwee">
   <img src="sponsors/mozhenzhen.png" alt="Youwee × Mozhenzhen (模真真): so sánh giá AI, kiểm chứng mô hình thật và đánh giá trước khi mua" width="800">
 </a>
 

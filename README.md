@@ -151,7 +151,7 @@ Control Youwee remotely with Telegram commands such as add, download, queue, sta
 
 👉 [https://www.infistar.cc/register?aff=6VX7D2Z3](https://www.infistar.cc/register?aff=6VX7D2Z3)
 
-<a href="https://mozhenzhen.com">
+<a href="https://mozhenzhen.com/go/youwee">
   <img src="docs/sponsors/mozhenzhen.png" alt="Youwee × Mozhenzhen (模真真): compare AI prices, verify model authenticity and reviews before you buy" width="800">
 </a>
 
