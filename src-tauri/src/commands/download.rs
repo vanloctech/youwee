@@ -159,6 +159,10 @@ fn append_subtitle_args(
     args.push(subtitle_format.to_string());
     if subtitle_embed {
         args.push("--embed-subs".to_string());
+        // --write-subs makes yt-dlp keep the subtitle files after embedding them. Remove them
+        // once embedded; yt-dlp still keeps them when the container cannot hold subtitles.
+        args.push("--compat-options".to_string());
+        args.push("no-keep-subs".to_string());
     }
 }
 
@@ -250,6 +254,15 @@ mod subtitle_args_tests {
     }
 
     #[test]
+    fn separate_subtitle_files_are_kept_only_without_embedding() {
+        let mut args = Vec::new();
+
+        append_subtitle_args(&mut args, "auto", "en", false, "srt");
+
+        assert!(!args.iter().any(|arg| arg == "--compat-options"));
+    }
+
+    #[test]
     fn manual_subtitles_do_not_request_auto_generated_captions() {
         let mut args = Vec::new();
 
@@ -264,6 +277,8 @@ mod subtitle_args_tests {
                 "--sub-format",
                 "ass",
                 "--embed-subs",
+                "--compat-options",
+                "no-keep-subs",
             ]
         );
     }

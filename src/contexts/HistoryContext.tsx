@@ -12,6 +12,7 @@ import {
 import { syncAssetScopePaths } from '@/lib/asset-access';
 import { collectAssetScopeCandidates } from '@/lib/asset-paths';
 import { localizeUnknownError } from '@/lib/backend-error';
+import { buildRedownloadOptions } from '@/lib/history-redownload';
 import { buildCookieProxyInvokeOptions, loadNetworkSettings } from '@/lib/network-config';
 import {
   loadPluginWorkflowSnapshots,
@@ -19,15 +20,25 @@ import {
 } from '@/lib/post-download-plugins';
 import type {
   DownloadProgress,
+  DownloadSettings,
   HistoryAdvancedFilters,
   HistoryCollection,
   HistoryEntry,
   HistoryFilter,
   HistorySort,
   HistoryTag,
-  YtdlpAdvancedOption,
 } from '@/lib/types';
-import { sanitizeYtdlpAdvancedOptions } from '@/lib/ytdlp-advanced-options';
+import type { UniversalSettings } from '@/lib/universal-settings';
+
+function readSavedSettings<T>(key: string): Partial<T> {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as Partial<T>) : {};
+  } catch (error) {
+    console.error(`Failed to read ${key}:`, error);
+    return {};
+  }
+}
 
 // Re-download task state
 interface RedownloadTask {
@@ -69,6 +80,8 @@ interface HistoryContextType {
   openFileLocation: (filepath: string) => Promise<void>;
   checkFileExists: (filepath: string) => Promise<boolean>;
   renameEntry: (entryId: string, newName: string) => Promise<void>;
+  /** Points an entry whose file was moved at its new location. */
+  relocateEntry: (entryId: string, filepath: string) => Promise<void>;
   createCollection: (name: string, color?: string | null) => Promise<void>;
   renameCollection: (id: string, name: string) => Promise<void>;
   deleteCollection: (id: string) => Promise<void>;
@@ -425,6 +438,20 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const relocateEntry = useCallback(async (entryId: string, filepath: string) => {
+    const updated = await invoke<HistoryEntry>('relocate_history_file', {
+      id: entryId,
+      filepath,
+    });
+    await syncAssetScopePaths([updated.filepath]).catch(() => undefined);
+    setEntries((prev) => {
+      const next = prev.map((item) => (item.id === entryId ? { ...item, ...updated } : item));
+      entriesRef.current = next;
+      return next;
+    });
+    setHistoryVersion((prev) => prev + 1);
+  }, []);
+
   const checkFileExists = useCallback(async (filepath: string): Promise<boolean> => {
     try {
       return await invoke<boolean>('check_file_exists', { filepath });
@@ -609,58 +636,24 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
         outputPath = lastSep > 0 ? entry.filepath.substring(0, lastSep) : '';
       }
 
-      // Get settings from localStorage
       const logStderr = localStorage.getItem('youwee_log_stderr') !== 'false';
-      let useBunRuntime = false;
-      let useActualPlayerJs = false;
-      let useAria2 = false;
-      let aria2Args = '';
-      let ytdlpAdvancedOptionsEnabled = false;
-      let ytdlpAdvancedOptions: YtdlpAdvancedOption[] = [];
-      let savedOutputPath = '';
-      try {
-        const savedSettings = localStorage.getItem('youwee-settings');
-        if (savedSettings) {
-          const parsed = JSON.parse(savedSettings);
-          useBunRuntime = parsed.useBunRuntime || false;
-          useActualPlayerJs = parsed.useActualPlayerJs || false;
-          useAria2 = parsed.useAria2 === true;
-          aria2Args = parsed.aria2Args || '';
-          ytdlpAdvancedOptionsEnabled = parsed.ytdlpAdvancedOptionsEnabled === true;
-          ytdlpAdvancedOptions = sanitizeYtdlpAdvancedOptions(parsed.ytdlpAdvancedOptions);
-          savedOutputPath = parsed.outputPath || '';
-        }
-      } catch (e) {
-        console.error('Failed to parse settings:', e);
-      }
+      const savedDownloadSettings = readSavedSettings<DownloadSettings>('youwee-settings');
+      const savedUniversalSettings = readSavedSettings<UniversalSettings>(
+        'youwee-universal-settings',
+      );
+      const options = buildRedownloadOptions(entry, savedDownloadSettings, savedUniversalSettings);
 
       const { cookieSettings, proxySettings } = loadNetworkSettings();
       const networkOptions = buildCookieProxyInvokeOptions(cookieSettings, proxySettings);
 
-      // Use saved output path if entry has no filepath
-      if (!outputPath && savedOutputPath) {
-        outputPath = savedOutputPath;
+      // Use the saved output path if the entry has no filepath
+      if (!outputPath) {
+        outputPath = savedDownloadSettings.outputPath || '';
       }
 
       if (!outputPath) {
         throw new Error('No output path available. Please set a download folder in Settings.');
       }
-
-      // Convert quality display format to download format (e.g., "480p" -> "480", "1080p" -> "1080")
-      // Default to 'best' if no quality specified (e.g., summary-only entries)
-      let quality = entry.quality || 'best';
-      if (quality.endsWith('p')) {
-        quality = quality.slice(0, -1); // Remove 'p' suffix
-      }
-      // Handle special cases
-      if (quality === '4K') quality = '4k';
-      if (quality === '8K') quality = '8k';
-      if (quality === '2K') quality = '2k';
-      if (quality === 'Best') quality = 'best';
-      if (quality === 'Audio') quality = 'audio';
-
-      // Default format to 'mp4' if not specified
-      const format = entry.format || 'mp4';
 
       const downloadId = `redownload-${Date.now()}`;
 
@@ -683,26 +676,12 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
           id: downloadId,
           url: entry.url,
           outputPath,
-          quality,
-          format,
+          ...options,
           downloadPlaylist: false,
-          videoCodec: 'auto',
-          audioBitrate: '192',
           playlistLimit: null,
-          subtitleMode: 'off',
-          subtitleLangs: '',
-          subtitleEmbed: false,
-          subtitleFormat: 'srt',
           logStderr,
-          useBunRuntime,
-          useActualPlayerJs,
           historyId: entry.id,
           ...networkOptions,
-          // External downloader settings
-          useAria2,
-          aria2Args,
-          ytdlpAdvancedOptionsEnabled,
-          ytdlpAdvancedOptions,
           pluginWorkflowSnapshots: loadPluginWorkflowSnapshots(),
           postDownloadWorkflowSteps: loadPostDownloadWorkflowSteps(),
           downloadKind: 'history-redownload',
@@ -767,6 +746,23 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [refreshHistory]);
 
+  // Files may be moved or deleted while Youwee is in the background: re-check on return.
+  useEffect(() => {
+    let lastRefresh = 0;
+    const handleFocus = () => {
+      const now = Date.now();
+      if (document.visibilityState !== 'visible' || now - lastRefresh < 2000) return;
+      lastRefresh = now;
+      refreshHistory();
+    };
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleFocus);
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleFocus);
+    };
+  }, [refreshHistory]);
+
   // Refresh history whenever any download completes (including audio)
   useEffect(() => {
     const unlisten = listen<DownloadProgress>('download-progress', (event) => {
@@ -810,6 +806,7 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
         openFileLocation,
         checkFileExists,
         renameEntry,
+        relocateEntry,
         createCollection,
         renameCollection,
         deleteCollection,

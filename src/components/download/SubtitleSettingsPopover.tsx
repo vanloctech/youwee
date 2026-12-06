@@ -18,6 +18,8 @@ interface SubtitleSettingsPopoverProps {
   disabled?: boolean;
   /** Audio-only downloads have no video to carry subtitles. */
   isAudioOnly?: boolean;
+  /** Short line under the settings, e.g. where else they apply. */
+  note?: string;
   onModeChange: (mode: SubtitleMode) => void;
   onLangsChange: (langs: string[]) => void;
   onEmbedChange: (embed: boolean) => void;
@@ -32,6 +34,7 @@ export function SubtitleSettingsPopover({
   format,
   disabled,
   isAudioOnly,
+  note,
   onModeChange,
   onLangsChange,
   onEmbedChange,
@@ -106,6 +109,11 @@ export function SubtitleSettingsPopover({
             onChange: onEmbedChange,
           }}
         />
+        {note && (
+          <p className="border-t px-4 py-2 text-[11px] leading-relaxed text-muted-foreground">
+            {note}
+          </p>
+        )}
       </PopoverContent>
     </Popover>
   );

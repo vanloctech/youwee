@@ -505,6 +505,13 @@ pub fn init_database(app: &AppHandle) -> Result<(), String> {
     )
     .ok();
 
+    // Migration: per-channel download folder (NULL = Channels page default folder)
+    conn.execute(
+        "ALTER TABLE followed_channels ADD COLUMN download_path TEXT",
+        [],
+    )
+    .ok();
+
     DB_CONNECTION
         .set(Mutex::new(conn))
         .map_err(|_| "Database already initialized".to_string())?;

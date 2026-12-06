@@ -15,15 +15,16 @@ pub fn follow_channel_db(
     download_audio_bitrate: String,
     download_preferred_fps: String,
     youtube_content_type: String,
+    download_path: Option<String>,
 ) -> Result<String, String> {
     let conn = get_db()?;
     let id = uuid::Uuid::new_v4().to_string();
     let now = Utc::now().to_rfc3339();
 
     let rows = conn.execute(
-        "INSERT OR IGNORE INTO followed_channels (id, url, name, thumbnail, platform, download_quality, download_format, download_video_codec, download_audio_bitrate, download_preferred_fps, youtube_content_type, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-        params![id, url, name, thumbnail, platform, download_quality, download_format, download_video_codec, download_audio_bitrate, download_preferred_fps, youtube_content_type, now],
+        "INSERT OR IGNORE INTO followed_channels (id, url, name, thumbnail, platform, download_quality, download_format, download_video_codec, download_audio_bitrate, download_preferred_fps, youtube_content_type, created_at, download_path)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+        params![id, url, name, thumbnail, platform, download_quality, download_format, download_video_codec, download_audio_bitrate, download_preferred_fps, youtube_content_type, now, download_path],
     )
     .map_err(|e| format!("Failed to follow channel: {}", e))?;
 
@@ -63,7 +64,7 @@ pub fn get_followed_channels_db() -> Result<Vec<FollowedChannel>, String> {
                     filter_min_duration, filter_max_duration, filter_include_keywords,
                     filter_exclude_keywords, filter_max_videos, download_threads,
                     download_video_codec, download_audio_bitrate, download_preferred_fps,
-                    youtube_content_type
+                    youtube_content_type, download_path
              FROM followed_channels ORDER BY created_at DESC",
         )
         .map_err(|e| format!("Failed to prepare query: {}", e))?;
@@ -93,6 +94,7 @@ pub fn get_followed_channels_db() -> Result<Vec<FollowedChannel>, String> {
                 download_audio_bitrate: row.get(19)?,
                 download_preferred_fps: row.get(20)?,
                 youtube_content_type: row.get(21)?,
+                download_path: row.get(22)?,
             })
         })
         .map_err(|e| format!("Query failed: {}", e))?
@@ -111,7 +113,7 @@ pub fn get_followed_channel_db(id: String) -> Result<FollowedChannel, String> {
                 filter_min_duration, filter_max_duration, filter_include_keywords,
                 filter_exclude_keywords, filter_max_videos, download_threads,
                 download_video_codec, download_audio_bitrate, download_preferred_fps,
-                youtube_content_type
+                youtube_content_type, download_path
          FROM followed_channels WHERE id = ?1",
         params![id],
         |row| {
@@ -138,6 +140,7 @@ pub fn get_followed_channel_db(id: String) -> Result<FollowedChannel, String> {
                 download_audio_bitrate: row.get(19)?,
                 download_preferred_fps: row.get(20)?,
                 youtube_content_type: row.get(21)?,
+                download_path: row.get(22)?,
             })
         },
     )
@@ -161,6 +164,7 @@ pub fn update_channel_settings_db(
     filter_max_videos: Option<i64>,
     download_threads: i64,
     youtube_content_type: String,
+    download_path: Option<String>,
 ) -> Result<(), String> {
     let conn = get_db()?;
     conn.execute(
@@ -169,8 +173,8 @@ pub fn update_channel_settings_db(
             download_format = ?4, download_video_codec = ?5, download_audio_bitrate = ?6,
             download_preferred_fps = ?7, filter_min_duration = ?8, filter_max_duration = ?9,
             filter_include_keywords = ?10, filter_exclude_keywords = ?11, filter_max_videos = ?12,
-            download_threads = ?13, youtube_content_type = ?14
-         WHERE id = ?15",
+            download_threads = ?13, youtube_content_type = ?14, download_path = ?15
+         WHERE id = ?16",
         params![
             check_interval,
             auto_download as i64,
@@ -186,6 +190,7 @@ pub fn update_channel_settings_db(
             filter_max_videos,
             download_threads,
             youtube_content_type,
+            download_path,
             id,
         ],
     )
@@ -213,8 +218,16 @@ pub fn save_channel_videos_db(
     channel_id: String,
     videos: Vec<ChannelVideo>,
 ) -> Result<usize, String> {
+    insert_new_channel_videos_db(channel_id, videos).map(|inserted| inserted.len())
+}
+
+/// Saves channel videos and returns only the ones that were not stored yet.
+pub fn insert_new_channel_videos_db(
+    channel_id: String,
+    videos: Vec<ChannelVideo>,
+) -> Result<Vec<ChannelVideo>, String> {
     let conn = get_db()?;
-    let mut inserted = 0;
+    let mut inserted = Vec::new();
 
     for video in &videos {
         let result = conn.execute(
@@ -237,7 +250,7 @@ pub fn save_channel_videos_db(
 
         if let Ok(rows) = result {
             if rows > 0 {
-                inserted += 1;
+                inserted.push(video.clone());
             }
         }
     }
@@ -558,6 +571,10 @@ mod tests {
             DELETE FROM followed_channels;",
         )
         .expect("create channel videos table");
+        let _ = conn.execute(
+            "ALTER TABLE followed_channels ADD COLUMN download_path TEXT",
+            [],
+        );
     }
 
     fn insert_channel_video(channel_id: &str, video_id: &str, status: &str, created_at: &str) {
@@ -679,6 +696,7 @@ mod tests {
             "192".to_string(),
             "original".to_string(),
             "videos".to_string(),
+            Some("/downloads/politics".to_string()),
         )
         .expect("follow channel first time");
 
@@ -693,6 +711,7 @@ mod tests {
             "192".to_string(),
             "original".to_string(),
             "videos".to_string(),
+            None,
         )
         .expect("follow channel second time");
 
@@ -707,5 +726,45 @@ mod tests {
 
         assert_eq!(second_id, first_id);
         assert_eq!(count, 1);
+        assert_eq!(
+            get_followed_channel_db(first_id)
+                .expect("get followed channel")
+                .download_path
+                .as_deref(),
+            Some("/downloads/politics")
+        );
+    }
+
+    #[test]
+    fn insert_new_channel_videos_db_returns_only_unseen_videos() {
+        let _guard = db_test_guard();
+        ensure_test_channel_tables();
+
+        let video = |video_id: &str| ChannelVideo {
+            id: uuid::Uuid::new_v4().to_string(),
+            channel_id: "channel-1".to_string(),
+            video_id: video_id.to_string(),
+            title: video_id.to_string(),
+            url: format!("https://www.youtube.com/watch?v={}", video_id),
+            thumbnail: None,
+            duration: None,
+            upload_date: None,
+            status: "new".to_string(),
+            created_at: "2026-12-06T00:00:00Z".to_string(),
+        };
+
+        insert_new_channel_videos_db("channel-1".to_string(), vec![video("old")])
+            .expect("save first batch");
+        let inserted =
+            insert_new_channel_videos_db("channel-1".to_string(), vec![video("new"), video("old")])
+                .expect("save second batch");
+
+        assert_eq!(
+            inserted
+                .iter()
+                .map(|video| video.video_id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["new"]
+        );
     }
 }

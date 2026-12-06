@@ -7,9 +7,23 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Thêm mới
+
+- **Tìm lại file đã di chuyển** - Mục Library bị mất file giờ có nút Tìm file để trỏ tới vị trí mới của file. Trạng thái mất file cũng cập nhật ngay khi quay lại Youwee hoặc khi Mở thư mục thất bại, thay vì phải chờ tới 30 giây
+- **Thư mục tải riêng cho từng kênh** - Mỗi kênh đang theo dõi có thể có thư mục tải riêng (trong cài đặt kênh hoặc nút thư mục trên trang kênh). Kênh mới theo dõi giữ thư mục Channels đang chọn lúc đó
+- **Mở trang kênh** - Kênh đang theo dõi có nút Mở trang kênh trên trang kênh và trong danh sách kênh theo dõi
+- **Phụ đề trong tab Channels** - Thanh cài đặt của Channels có thêm nút CC (phụ đề), chỉnh cùng cài đặt phụ đề với tab YouTube
+
 ### Sửa lỗi
 
 - **Icon bộ cài Windows** - File cài đặt `.exe` trên Windows giờ dùng icon Youwee thay cho icon mặc định của NSIS
+- **Nhúng phụ đề** - Khi bật "Nhúng vào video", app không còn để lại file phụ đề riêng cạnh video. File vẫn được giữ nếu định dạng video không nhúng được phụ đề
+- **Tải lại dùng đúng cài đặt** - Tải lại một mục trong Library giờ áp dụng cài đặt hiện tại về phụ đề, nhúng thumbnail/metadata, codec, SponsorBlock, giới hạn tốc độ và giữ khoảng thời gian đã cắt, thay vì giá trị cố định
+- **Xóa kèm file phụ đề** - "Xóa cả file media" giờ xóa luôn các file phụ đề nằm cạnh video
+- **Tự động tải của kênh dùng đúng cài đặt** - Tự động tải giờ áp dụng cài đặt phụ đề, nhúng thumbnail/metadata, SponsorBlock, giới hạn tốc độ và tên file của tab YouTube, giống như tải thủ công trong Channels
+- **Tự động tải chỉ lấy video mới đăng** - Tự động tải giờ chỉ tải các video phát hiện trong lần kiểm tra đó, không tải mọi video cũ còn đánh dấu mới
+- **Thư mục Channels tách riêng** - Đổi thư mục ở tab Channels không còn đổi thư mục của tab YouTube (và ngược lại), và tự động tải lưu vào thư mục của kênh
+- **Kiểm tra kênh ngay** - Nút làm mới trong danh sách kênh theo dõi giờ thật sự kiểm tra video mới cho mọi kênh, hiển thị đang kiểm tra và báo kết quả. Mục Check Now ở khay hệ thống kiểm tra ngay thay vì chờ tới chu kỳ sau
 
 ## [0.22.0] - 2026-12-05
 

@@ -1,4 +1,4 @@
-export type HistoryItemPrimaryAction = 'open-folder' | 'redownload';
+export type HistoryItemPrimaryAction = 'open-folder' | 'locate' | 'redownload';
 export type HistoryItemSummaryAction = 'generate-summary';
 export type HistoryItemOverflowAction =
   | 'rename'
@@ -11,6 +11,8 @@ export interface HistoryItemActionLayoutInput {
   fileExists: boolean;
   isDataExport: boolean;
   aiEnabled: boolean;
+  /** The entry points at a single media file that can be found again after a move. */
+  canLocate?: boolean;
 }
 
 export interface HistoryItemActionLayout {
@@ -23,6 +25,7 @@ export function getHistoryItemActionLayout({
   fileExists,
   isDataExport,
   aiEnabled,
+  canLocate = false,
 }: HistoryItemActionLayoutInput): HistoryItemActionLayout {
   const primary: HistoryItemPrimaryAction[] = [];
   const overflow: HistoryItemOverflowAction[] = [];
@@ -30,8 +33,9 @@ export function getHistoryItemActionLayout({
   if (fileExists) {
     primary.push('open-folder');
     overflow.push('rename');
-  } else if (!isDataExport) {
-    primary.push('redownload');
+  } else {
+    if (canLocate) primary.push('locate');
+    if (!isDataExport) primary.push('redownload');
   }
 
   const summary = !isDataExport && aiEnabled ? 'generate-summary' : null;

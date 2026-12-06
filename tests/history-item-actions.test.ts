@@ -26,6 +26,33 @@ describe('getHistoryItemActionLayout', () => {
     expect(layout.overflow).toEqual(['open-url', 'copy-url', 'manage-tags', 'delete']);
   });
 
+  test('offers to locate a moved file before re-downloading it', () => {
+    expect(
+      getHistoryItemActionLayout({
+        fileExists: false,
+        isDataExport: false,
+        aiEnabled: false,
+        canLocate: true,
+      }).primary,
+    ).toEqual(['locate', 'redownload']);
+    expect(
+      getHistoryItemActionLayout({
+        fileExists: false,
+        isDataExport: true,
+        aiEnabled: false,
+        canLocate: true,
+      }).primary,
+    ).toEqual(['locate']);
+    expect(
+      getHistoryItemActionLayout({
+        fileExists: true,
+        isDataExport: false,
+        aiEnabled: false,
+        canLocate: true,
+      }).primary,
+    ).toEqual(['open-folder']);
+  });
+
   test('does not show AI or URL actions for data export items', () => {
     const layout = getHistoryItemActionLayout({
       fileExists: true,

@@ -82,6 +82,8 @@ pub struct AutoDownloadEvent {
     pub preferred_fps: String,
     pub audio_bitrate: String,
     pub download_threads: i64,
+    /// `channel_videos` row ids of the videos first seen in this check; only these are auto-downloaded.
+    pub video_ids: Vec<String>,
 }
 
 /// Start the background polling loop
@@ -132,62 +134,8 @@ pub fn start_polling(app: AppHandle) {
                     continue;
                 }
 
-                match check_channel_for_new_videos(&app, channel).await {
-                    Ok(new_count) => {
-                        if new_count > 0 {
-                            // Update last checked
-                            let _ = database::update_channel_last_checked_db(
-                                channel.id.clone(),
-                                None, // Will be set from the first video
-                            );
-
-                            // Get total new count
-                            let total_new = database::get_new_videos_count_db(None).unwrap_or(0);
-
-                            // Emit event to frontend
-                            let _ = app.emit(
-                                "channel-new-videos",
-                                NewVideosEvent {
-                                    channel_id: channel.id.clone(),
-                                    channel_name: channel.name.clone(),
-                                    new_count,
-                                    total_new,
-                                },
-                            );
-
-                            // Update tray menu with new counts
-                            crate::rebuild_tray_menu(&app);
-
-                            // Send notification
-                            send_notification(&app, &channel.name, new_count);
-
-                            // Auto-download if enabled
-                            if channel.auto_download {
-                                let _ = app.emit(
-                                    "channel-auto-download",
-                                    AutoDownloadEvent {
-                                        channel_id: channel.id.clone(),
-                                        channel_name: channel.name.clone(),
-                                        quality: channel.download_quality.clone(),
-                                        format: channel.download_format.clone(),
-                                        video_codec: channel.download_video_codec.clone(),
-                                        preferred_fps: channel.download_preferred_fps.clone(),
-                                        audio_bitrate: channel.download_audio_bitrate.clone(),
-                                        download_threads: channel.download_threads,
-                                    },
-                                );
-                            }
-                        } else {
-                            // Still update last checked time
-                            let _ = database::update_channel_last_checked_db(
-                                channel.id.clone(),
-                                channel.last_video_id.clone(),
-                            );
-                        }
-                    }
-                    Err(e) => {
-                        log::error!("Failed to check channel {}: {}", channel.name, e);
-                    }
+                if let Err(e) = check_channel_and_notify(&app, channel).await {
+                    log::error!("Failed to check channel {}: {}", channel.name, e);
                 }
 
                 // Small delay between channels to avoid rate limiting
@@ -195,6 +143,102 @@ pub fn start_polling(app: AppHandle) {
             }
         }
     });
+}
+
+/// Checks one channel, stores its new videos, then notifies the UI, tray and desktop and starts
+/// auto-download when enabled. Returns how many videos were new.
+async fn check_channel_and_notify(
+    app: &AppHandle,
+    channel: &FollowedChannel,
+) -> Result<usize, String> {
+    let new_videos = check_channel_for_new_videos(app, channel).await?;
+    let new_count = new_videos.len();
+    if new_count == 0 {
+        // Still update last checked time
+        let _ = database::update_channel_last_checked_db(
+            channel.id.clone(),
+            channel.last_video_id.clone(),
+        );
+        return Ok(0);
+    }
+
+    let total_new = database::get_new_videos_count_db(None).unwrap_or(0);
+    let _ = app.emit(
+        "channel-new-videos",
+        NewVideosEvent {
+            channel_id: channel.id.clone(),
+            channel_name: channel.name.clone(),
+            new_count,
+            total_new,
+        },
+    );
+    crate::rebuild_tray_menu(app);
+    send_notification(app, &channel.name, new_count);
+
+    if channel.auto_download {
+        let _ = app.emit(
+            "channel-auto-download",
+            AutoDownloadEvent {
+                channel_id: channel.id.clone(),
+                channel_name: channel.name.clone(),
+                quality: channel.download_quality.clone(),
+                format: channel.download_format.clone(),
+                video_codec: channel.download_video_codec.clone(),
+                preferred_fps: channel.download_preferred_fps.clone(),
+                audio_bitrate: channel.download_audio_bitrate.clone(),
+                download_threads: channel.download_threads,
+                video_ids: new_videos.iter().map(|video| video.id.clone()).collect(),
+            },
+        );
+    }
+    Ok(new_count)
+}
+
+/// Result of a manual "check now" over every followed channel.
+#[derive(Clone, Debug, Default, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckNowSummary {
+    pub checked: usize,
+    pub failed: usize,
+    pub new_videos: usize,
+    /// Another manual check was already running; nothing was checked this time.
+    pub already_running: bool,
+}
+
+static CHECK_NOW_RUNNING: AtomicBool = AtomicBool::new(false);
+
+/// Checks every followed channel right away, ignoring each channel's check interval.
+pub async fn check_all_channels_now(app: &AppHandle) -> Result<CheckNowSummary, String> {
+    if CHECK_NOW_RUNNING.swap(true, Ordering::SeqCst) {
+        return Ok(CheckNowSummary {
+            already_running: true,
+            ..CheckNowSummary::default()
+        });
+    }
+
+    let result = async {
+        let channels = database::get_followed_channels_db()?;
+        let mut summary = CheckNowSummary::default();
+        for (index, channel) in channels.iter().enumerate() {
+            if index > 0 {
+                // Small delay between channels to avoid rate limiting
+                tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
+            }
+            summary.checked += 1;
+            match check_channel_and_notify(app, channel).await {
+                Ok(new_count) => summary.new_videos += new_count,
+                Err(e) => {
+                    summary.failed += 1;
+                    log::error!("Failed to check channel {}: {}", channel.name, e);
+                }
+            }
+        }
+        Ok(summary)
+    }
+    .await;
+
+    CHECK_NOW_RUNNING.store(false, Ordering::SeqCst);
+    result
 }
 
 /// Stop polling
@@ -223,7 +267,7 @@ fn should_check_channel(channel: &FollowedChannel) -> bool {
 async fn check_channel_for_new_videos(
     app: &AppHandle,
     channel: &FollowedChannel,
-) -> Result<usize, String> {
+) -> Result<Vec<ChannelVideo>, String> {
     let limit = channel.filter_max_videos.unwrap_or(20) as u32;
     let channel_urls =
         normalize_channel_content_urls(&channel.url, Some(&channel.youtube_content_type));
@@ -415,19 +459,15 @@ async fn check_channel_for_new_videos(
     }
 
     if new_videos.is_empty() {
-        return Ok(0);
+        return Ok(Vec::new());
     }
-
-    // Save new videos to DB
-    let new_count = new_videos.len();
 
     // Update last_video_id to the first (newest) video
     let first_video_id = new_videos.first().map(|v| v.video_id.clone());
     let _ = database::update_channel_last_checked_db(channel.id.clone(), first_video_id);
 
-    let _ = database::save_channel_videos_db(channel.id.clone(), new_videos);
-
-    Ok(new_count)
+    // Only videos that were not stored yet count as new (and may be auto-downloaded).
+    database::insert_new_channel_videos_db(channel.id.clone(), new_videos)
 }
 
 /// Send a desktop notification for new videos

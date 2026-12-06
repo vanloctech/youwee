@@ -720,6 +720,7 @@ pub async fn follow_channel(
     download_preferred_fps: Option<String>,
     download_audio_bitrate: Option<String>,
     youtube_content_type: Option<String>,
+    download_path: Option<String>,
 ) -> Result<String, String> {
     let platform = platform.unwrap_or_else(|| "youtube".to_string());
     let download_quality = download_quality.unwrap_or_else(|| "best".to_string());
@@ -743,6 +744,7 @@ pub async fn follow_channel(
         download_audio_bitrate,
         download_preferred_fps,
         youtube_content_type,
+        normalize_channel_download_path(download_path),
     )
 }
 
@@ -776,6 +778,7 @@ pub async fn update_channel_settings(
     filter_max_videos: Option<i64>,
     download_threads: Option<i64>,
     youtube_content_type: Option<String>,
+    download_path: Option<String>,
 ) -> Result<(), String> {
     database::update_channel_settings_db(
         id,
@@ -793,7 +796,14 @@ pub async fn update_channel_settings(
         filter_max_videos,
         download_threads.unwrap_or(1),
         sanitize_youtube_content_type(youtube_content_type.as_deref()),
+        normalize_channel_download_path(download_path),
     )
+}
+
+/// Keeps an absolute folder path; empty or relative values mean "use the default folder".
+fn normalize_channel_download_path(path: Option<String>) -> Option<String> {
+    path.map(|path| path.trim().to_string())
+        .filter(|path| !path.is_empty() && std::path::Path::new(path).is_absolute())
 }
 
 /// Save videos for a channel (from fetch results)
@@ -889,4 +899,12 @@ pub async fn set_polling_network_config(
         proxy_url,
     });
     Ok(())
+}
+
+/// Checks every followed channel for new videos now (the "check now" button and tray item).
+#[tauri::command]
+pub async fn check_followed_channels_now(
+    app: tauri::AppHandle,
+) -> Result<crate::services::polling::CheckNowSummary, String> {
+    crate::services::polling::check_all_channels_now(&app).await
 }

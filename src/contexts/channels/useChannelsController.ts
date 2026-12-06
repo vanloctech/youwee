@@ -3,6 +3,7 @@ import { localizeProgressError, localizeUnknownError } from '@/lib/backend-error
 import { createClientId } from '@/lib/client-id';
 import { buildDownloadDuplicateIdentity } from '@/lib/download-duplicates';
 import {
+  createDefaultDownloadSettings,
   sanitizeFilenameMetadataFields,
   sanitizeFilenameMetadataPosition,
 } from '@/lib/download-settings';
@@ -26,11 +27,18 @@ import { DEFAULT_SPONSORBLOCK_CATEGORIES } from '@/lib/types';
 import { sanitizeYtdlpAdvancedOptions } from '@/lib/ytdlp-advanced-options';
 import { useDownload } from '../download-context';
 import {
+  buildChannelAutoDownloadOptions,
   buildChannelCollectionOptions,
+  loadChannelsOutputPath,
   persistManualChannelDownloadCompletion,
+  resolveChannelBaseFolder,
+  saveChannelsOutputPath,
+  selectAutoDownloadVideos,
 } from './channel-downloads';
 import {
   type ChannelAutoDownloadEvent,
+  type CheckNowSummary,
+  checkFollowedChannelsNow,
   downloadVideoCommand,
   followChannelCommand,
   getChannelInfo,
@@ -233,7 +241,14 @@ export interface ChannelsContextType {
     filterMaxVideos?: number | null;
     downloadThreads?: number;
     youtubeContentType?: YoutubeChannelContentType;
+    /** Omit to keep the current folder; null or '' switches back to the Channels default. */
+    downloadPath?: string | null;
   }) => Promise<void>;
+  /** Picks a folder for one followed channel; null switches it back to the Channels default. */
+  setChannelDownloadPath: (id: string, path: string | null) => Promise<void>;
+  /** Checks every followed channel for new videos now, ignoring their check intervals. */
+  checkAllChannelsNow: () => Promise<CheckNowSummary>;
+  checkingAllChannels: boolean;
 
   // Channel browsing
   browseUrl: string;
@@ -329,15 +344,7 @@ export function useChannelsController(): ChannelsContextType {
   const stopRequestedRef = useRef(false);
 
   // Output folder
-  const [outputPath, setOutputPath] = useState(() => {
-    try {
-      const saved = localStorage.getItem('youwee-settings');
-      if (saved) return JSON.parse(saved).outputPath || '';
-    } catch {
-      /* ignore */
-    }
-    return '';
-  });
+  const [outputPath, setOutputPath] = useState(loadChannelsOutputPath);
 
   // Active channel detail
   const [activeChannel, setActiveChannel] = useState<FollowedChannel | null>(null);
@@ -369,15 +376,8 @@ export function useChannelsController(): ChannelsContextType {
 
       if (folder) {
         setOutputPath(folder);
-        // Save to youwee-settings in localStorage
-        try {
-          const saved = localStorage.getItem('youwee-settings');
-          const settings = saved ? JSON.parse(saved) : {};
-          settings.outputPath = folder;
-          localStorage.setItem('youwee-settings', JSON.stringify(settings));
-        } catch {
-          /* ignore */
-        }
+        // The Channels default folder no longer changes the YouTube page folder (or vice versa).
+        saveChannelsOutputPath(folder);
       }
     } catch (error) {
       console.error('Failed to select folder:', error);
@@ -490,6 +490,8 @@ export function useChannelsController(): ChannelsContextType {
           platform === 'youtube'
             ? (youtubeContentType ?? browseYoutubeContentTypeRef.current)
             : DEFAULT_YOUTUBE_CONTENT_TYPE,
+        // New follows keep the Channels folder chosen right now, even if it changes later.
+        downloadPath: outputPath || null,
       });
       await refreshChannels();
 
@@ -504,7 +506,52 @@ export function useChannelsController(): ChannelsContextType {
 
       return id;
     },
-    [refreshChannels, browseVideos, syncVideosToDb, refreshChannelNewCounts],
+    [refreshChannels, browseVideos, syncVideosToDb, refreshChannelNewCounts, outputPath],
+  );
+
+  const [checkingAllChannels, setCheckingAllChannels] = useState(false);
+
+  const checkAllChannelsNow = useCallback(async () => {
+    setCheckingAllChannels(true);
+    try {
+      const summary = await checkFollowedChannelsNow();
+      await refreshChannels();
+      await refreshChannelNewCounts();
+      return summary;
+    } finally {
+      setCheckingAllChannels(false);
+    }
+  }, [refreshChannels, refreshChannelNewCounts]);
+
+  const setChannelDownloadPath = useCallback(
+    async (id: string, path: string | null) => {
+      const channel = followedChannelsRef.current.find((item) => item.id === id);
+      if (!channel) return;
+      const downloadPath = path?.trim() || null;
+      await updateChannelSettingsCommand({
+        id: channel.id,
+        checkInterval: channel.check_interval,
+        autoDownload: channel.auto_download,
+        downloadQuality: channel.download_quality,
+        downloadFormat: channel.download_format,
+        downloadVideoCodec: channel.download_video_codec,
+        downloadPreferredFps: channel.download_preferred_fps === '30' ? '30' : 'original',
+        downloadAudioBitrate: channel.download_audio_bitrate,
+        filterMinDuration: channel.filter_min_duration ?? null,
+        filterMaxDuration: channel.filter_max_duration ?? null,
+        filterIncludeKeywords: channel.filter_include_keywords ?? null,
+        filterExcludeKeywords: channel.filter_exclude_keywords ?? null,
+        filterMaxVideos: channel.filter_max_videos ?? null,
+        downloadThreads: channel.download_threads,
+        youtubeContentType: channel.youtube_content_type,
+        downloadPath,
+      });
+      setActiveChannel((current) =>
+        current?.id === id ? { ...current, download_path: downloadPath } : current,
+      );
+      await refreshChannels();
+    },
+    [refreshChannels],
   );
 
   // Unfollow a channel
@@ -540,7 +587,11 @@ export function useChannelsController(): ChannelsContextType {
       filterMaxVideos?: number | null;
       downloadThreads?: number;
       youtubeContentType?: YoutubeChannelContentType;
+      downloadPath?: string | null;
     }) => {
+      const currentDownloadPath =
+        followedChannelsRef.current.find((channel) => channel.id === settings.id)?.download_path ??
+        null;
       await updateChannelSettingsCommand({
         id: settings.id,
         checkInterval: settings.checkInterval,
@@ -557,6 +608,10 @@ export function useChannelsController(): ChannelsContextType {
         filterMaxVideos: settings.filterMaxVideos ?? null,
         downloadThreads: settings.downloadThreads ?? 1,
         youtubeContentType: settings.youtubeContentType ?? DEFAULT_YOUTUBE_CONTENT_TYPE,
+        downloadPath:
+          settings.downloadPath === undefined
+            ? currentDownloadPath
+            : settings.downloadPath?.trim() || null,
       });
       await refreshChannels();
     },
@@ -876,6 +931,11 @@ export function useChannelsController(): ChannelsContextType {
       } catch (_e) {
         /* ignore */
       }
+
+      currentOutputPath = resolveChannelBaseFolder(
+        followedChannelsRef.current.find((c) => c.url === browseUrl)?.download_path,
+        currentOutputPath,
+      );
 
       if (!currentOutputPath) {
         throw new Error('No output path configured. Please set a download folder in Settings.');
@@ -1305,52 +1365,39 @@ export function useChannelsController(): ChannelsContextType {
         preferred_fps,
         audio_bitrate,
         download_threads,
+        video_ids,
       } = event.payload;
 
       try {
-        const newVideos = await getSavedChannelVideos({
+        const savedNewVideos = await getSavedChannelVideos({
           channelId: channel_id,
           status: 'new',
-          limit: 50,
+          limit: 200,
         });
+        // Only the videos found in this check: older videos the user left undownloaded stay.
+        const newVideos = selectAutoDownloadVideos(savedNewVideos, video_ids);
 
         if (newVideos.length === 0) return;
 
-        let autoOutputPath = '';
-        let logStderr = true;
-        let useBunRuntime = false;
-        let useActualPlayerJs = false;
-        let useAria2 = false;
-        let aria2Args = '';
-        let ytdlpAdvancedOptionsEnabled = false;
-        let ytdlpAdvancedOptions: YtdlpAdvancedOption[] = [];
-        let autoOrganizeCollections = false;
-        let filenameMetadataEnabled = false;
-        let filenameMetadataFields: DownloadSettings['filenameMetadataFields'] = [];
-        let filenameMetadataPosition: DownloadSettings['filenameMetadataPosition'] = 'prefix';
-
+        let savedDownloadSettings: Partial<DownloadSettings> = {};
         try {
-          const saved = localStorage.getItem('youwee-settings');
-          if (saved) {
-            const parsed = JSON.parse(saved) as Partial<DownloadSettings>;
-            autoOutputPath = parsed.outputPath || '';
-            useBunRuntime = parsed.useBunRuntime || false;
-            useActualPlayerJs = parsed.useActualPlayerJs || false;
-            useAria2 = parsed.useAria2 === true;
-            aria2Args = parsed.aria2Args || '';
-            ytdlpAdvancedOptionsEnabled = parsed.ytdlpAdvancedOptionsEnabled === true;
-            ytdlpAdvancedOptions = sanitizeYtdlpAdvancedOptions(parsed.ytdlpAdvancedOptions);
-            autoOrganizeCollections = parsed.autoOrganizeCollections === true;
-            filenameMetadataEnabled = parsed.filenameMetadataEnabled === true;
-            filenameMetadataFields = sanitizeFilenameMetadataFields(parsed.filenameMetadataFields);
-            filenameMetadataPosition = sanitizeFilenameMetadataPosition(
-              parsed.filenameMetadataPosition,
-            );
-          }
-          logStderr = localStorage.getItem('youwee_log_stderr') !== 'false';
+          savedDownloadSettings = JSON.parse(localStorage.getItem('youwee-settings') || '{}');
         } catch (_e) {
           /* ignore */
         }
+        const downloadSettings = createDefaultDownloadSettings(savedDownloadSettings);
+        const sharedOptions = buildChannelAutoDownloadOptions(downloadSettings, {
+          quality,
+          format,
+        });
+        const logStderr = localStorage.getItem('youwee_log_stderr') !== 'false';
+        const autoOrganizeCollections = downloadSettings.autoOrganizeCollections;
+
+        // The channel's own folder, else the Channels default folder (not the YouTube page's).
+        let autoOutputPath = resolveChannelBaseFolder(
+          followedChannelsRef.current.find((channel) => channel.id === channel_id)?.download_path,
+          loadChannelsOutputPath(),
+        );
 
         if (!autoOutputPath) return;
 
@@ -1457,22 +1504,10 @@ export function useChannelsController(): ChannelsContextType {
               preferredFps: preferred_fps === '30' ? '30' : 'original',
               audioBitrate: audio_bitrate,
               playlistLimit: null,
-              subtitleMode: 'off',
-              subtitleLangs: '',
-              subtitleEmbed: false,
-              subtitleFormat: 'srt',
+              ...sharedOptions,
               logStderr,
-              useBunRuntime,
-              useActualPlayerJs,
               ...networkOptions,
               ...collectionOptions,
-              filenameMetadataEnabled,
-              filenameMetadataFields,
-              filenameMetadataPosition,
-              useAria2,
-              aria2Args,
-              ytdlpAdvancedOptionsEnabled,
-              ytdlpAdvancedOptions,
               pluginWorkflowSnapshots: workflowSnapshots,
               postDownloadWorkflowSteps: loadPostDownloadWorkflowSteps(),
               downloadKind: 'channel-auto',
@@ -1531,6 +1566,9 @@ export function useChannelsController(): ChannelsContextType {
     unfollowChannel,
     refreshFollowedChannelInfo,
     updateChannelSettings,
+    setChannelDownloadPath,
+    checkAllChannelsNow,
+    checkingAllChannels,
     browseUrl,
     setBrowseUrl,
     browseVideos,

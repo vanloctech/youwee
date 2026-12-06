@@ -2,6 +2,8 @@ import {
   ArrowLeft,
   CheckSquare,
   Download,
+  ExternalLink,
+  FolderOpen,
   ListPlus,
   Loader2,
   RefreshCw,
@@ -18,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { resolveChannelBaseFolder } from '@/contexts/channels/channel-downloads';
+import { pickChannelsOutputFolder } from '@/contexts/channels/channels-client';
 import { useChannels } from '@/contexts/channels-context';
 import { useDependencies } from '@/contexts/DependenciesContext';
 import type {
@@ -26,7 +30,7 @@ import type {
   Quality,
   YoutubeChannelContentType,
 } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { cn, isSafeUrl } from '@/lib/utils';
 import { ChannelFetchLoadingState } from '@/pages/channels/ChannelFetchLoadingState';
 import { ChannelSettingsBar, YoutubeContentTypeSelect } from '@/pages/channels/ChannelSettingsBar';
 import { ChannelVideoListItem } from '@/pages/channels/ChannelVideoListItem';
@@ -47,6 +51,7 @@ export function ChannelDetailView({ channel, onBack }: ChannelDetailViewProps) {
   const {
     unfollowChannel,
     updateChannelSettings,
+    setChannelDownloadPath,
     fetchChannelVideos,
     clearBrowse,
     browseUrl,
@@ -66,9 +71,31 @@ export function ChannelDetailView({ channel, onBack }: ChannelDetailViewProps) {
     isDownloading,
     videoStates,
     outputPath,
-    selectOutputFolder,
     setActiveChannel,
   } = useChannels();
+
+  // This channel's own folder, or the Channels default folder when it has none.
+  const channelFolder = resolveChannelBaseFolder(channel.download_path, outputPath);
+  const [folderError, setFolderError] = useState<string | null>(null);
+
+  const handleSelectChannelFolder = useCallback(async () => {
+    setFolderError(null);
+    try {
+      const folder = await pickChannelsOutputFolder(channelFolder || undefined);
+      if (folder) await setChannelDownloadPath(channel.id, folder);
+    } catch (error) {
+      setFolderError(error instanceof Error ? error.message : String(error));
+    }
+  }, [channel.id, channelFolder, setChannelDownloadPath]);
+
+  const handleUseDefaultFolder = useCallback(async () => {
+    setFolderError(null);
+    try {
+      await setChannelDownloadPath(channel.id, null);
+    } catch (error) {
+      setFolderError(error instanceof Error ? error.message : String(error));
+    }
+  }, [channel.id, setChannelDownloadPath]);
 
   const { ffmpegStatus } = useDependencies();
 
@@ -347,6 +374,19 @@ export function ChannelDetailView({ channel, onBack }: ChannelDetailViewProps) {
             )}
             {browseLoading || browseLoadingMore ? t('stopFetch') : t('checkNow')}
           </Button>
+          {isSafeUrl(channel.url) && (
+            <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+              <a
+                href={channel.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t('openChannel')}
+                aria-label={t('openChannel')}
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </Button>
+          )}
           <Button
             variant={showSettings ? 'secondary' : 'ghost'}
             size="icon"
@@ -415,6 +455,45 @@ export function ChannelDetailView({ channel, onBack }: ChannelDetailViewProps) {
                   className="w-16 h-9 text-sm bg-background/50 border-border/50"
                 />
               </div>
+            </div>
+
+            <div className="h-px bg-gradient-to-r from-transparent via-border/40 to-transparent" />
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label className="text-sm font-medium">{t('channelFolder')}</Label>
+                  <p
+                    className="text-xs text-muted-foreground mt-0.5 truncate"
+                    title={channelFolder || undefined}
+                  >
+                    {channel.download_path
+                      ? channel.download_path
+                      : t('channelFolderDefault', { path: outputPath || '—' })}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleSelectChannelFolder}
+                    className="h-8 px-3 rounded-md border border-dashed border-border/70 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/50 hover:bg-primary/5 transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" />
+                    {t('changeChannelFolder')}
+                  </button>
+                  {channel.download_path && (
+                    <button
+                      type="button"
+                      onClick={handleUseDefaultFolder}
+                      className="h-8 px-3 rounded-md border border-dashed border-border/70 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                    >
+                      {t('useDefaultChannelFolder')}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground">{t('channelFolderHint')}</p>
+              {folderError && <p className="text-xs text-destructive">{folderError}</p>}
             </div>
 
             <div className="h-px bg-gradient-to-r from-transparent via-border/40 to-transparent" />
@@ -659,8 +738,8 @@ export function ChannelDetailView({ channel, onBack }: ChannelDetailViewProps) {
           onVideoCodecChange={setVideoCodec}
           onPreferredFpsChange={setPreferredFps}
           onAudioModeToggle={handleAudioModeToggle}
-          outputPath={outputPath}
-          onSelectFolder={selectOutputFolder}
+          outputPath={channelFolder}
+          onSelectFolder={handleSelectChannelFolder}
           disabled={isDownloading}
         />
       </div>
