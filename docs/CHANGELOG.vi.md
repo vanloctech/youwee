@@ -24,6 +24,8 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Tự động tải chỉ lấy video mới đăng** - Tự động tải giờ chỉ tải các video phát hiện trong lần kiểm tra đó, không tải mọi video cũ còn đánh dấu mới
 - **Thư mục Channels tách riêng** - Đổi thư mục ở tab Channels không còn đổi thư mục của tab YouTube (và ngược lại), và tự động tải lưu vào thư mục của kênh
 - **Kiểm tra kênh ngay** - Nút làm mới trong danh sách kênh theo dõi giờ thật sự kiểm tra video mới cho mọi kênh, hiển thị đang kiểm tra và báo kết quả. Mục Check Now ở khay hệ thống kiểm tra ngay thay vì chờ tới chu kỳ sau
+- **Bỏ chọn sau khi tải** - Video tải xong từ tab Channels không còn bị giữ trạng thái đã chọn
+- **Kênh đã theo dõi giữ thư mục riêng** - Các kênh theo dõi từ trước được gắn một lần vào thư mục Channels hiện tại, nên đổi thư mục Channels sau này chỉ áp dụng cho kênh mới theo dõi
 
 ## [0.22.0] - 2026-12-05
 

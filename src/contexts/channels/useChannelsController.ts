@@ -29,7 +29,10 @@ import { useDownload } from '../download-context';
 import {
   buildChannelAutoDownloadOptions,
   buildChannelCollectionOptions,
+  channelsWithoutFolder,
+  hasPinnedExistingChannelFolders,
   loadChannelsOutputPath,
+  markExistingChannelFoldersPinned,
   persistManualChannelDownloadCompletion,
   resolveChannelBaseFolder,
   saveChannelsOutputPath,
@@ -195,6 +198,31 @@ function buildSponsorBlockArgs(settings: Partial<DownloadSettings>): {
     remove: removeCats.length > 0 ? removeCats.join(',') : null,
     mark: markCats.length > 0 ? markCats.join(',') : null,
   };
+}
+
+/** Saves a followed channel's download folder, keeping all its other settings. */
+async function saveChannelDownloadPath(
+  channel: FollowedChannel,
+  downloadPath: string | null,
+): Promise<void> {
+  await updateChannelSettingsCommand({
+    id: channel.id,
+    checkInterval: channel.check_interval,
+    autoDownload: channel.auto_download,
+    downloadQuality: channel.download_quality,
+    downloadFormat: channel.download_format,
+    downloadVideoCodec: channel.download_video_codec,
+    downloadPreferredFps: channel.download_preferred_fps === '30' ? '30' : 'original',
+    downloadAudioBitrate: channel.download_audio_bitrate,
+    filterMinDuration: channel.filter_min_duration ?? null,
+    filterMaxDuration: channel.filter_max_duration ?? null,
+    filterIncludeKeywords: channel.filter_include_keywords ?? null,
+    filterExcludeKeywords: channel.filter_exclude_keywords ?? null,
+    filterMaxVideos: channel.filter_max_videos ?? null,
+    downloadThreads: channel.download_threads,
+    youtubeContentType: channel.youtube_content_type,
+    downloadPath,
+  });
 }
 
 // Per-video download status
@@ -528,24 +556,7 @@ export function useChannelsController(): ChannelsContextType {
       const channel = followedChannelsRef.current.find((item) => item.id === id);
       if (!channel) return;
       const downloadPath = path?.trim() || null;
-      await updateChannelSettingsCommand({
-        id: channel.id,
-        checkInterval: channel.check_interval,
-        autoDownload: channel.auto_download,
-        downloadQuality: channel.download_quality,
-        downloadFormat: channel.download_format,
-        downloadVideoCodec: channel.download_video_codec,
-        downloadPreferredFps: channel.download_preferred_fps === '30' ? '30' : 'original',
-        downloadAudioBitrate: channel.download_audio_bitrate,
-        filterMinDuration: channel.filter_min_duration ?? null,
-        filterMaxDuration: channel.filter_max_duration ?? null,
-        filterIncludeKeywords: channel.filter_include_keywords ?? null,
-        filterExcludeKeywords: channel.filter_exclude_keywords ?? null,
-        filterMaxVideos: channel.filter_max_videos ?? null,
-        downloadThreads: channel.download_threads,
-        youtubeContentType: channel.youtube_content_type,
-        downloadPath,
-      });
+      await saveChannelDownloadPath(channel, downloadPath);
       setActiveChannel((current) =>
         current?.id === id ? { ...current, download_path: downloadPath } : current,
       );
@@ -1081,6 +1092,13 @@ export function useChannelsController(): ChannelsContextType {
               console.error('Failed to update video status in DB:', error);
             },
           });
+          // Nothing more to do with a downloaded video: stop keeping it selected.
+          setSelectedVideoIds((prev) => {
+            if (!prev.has(video.id)) return prev;
+            const next = new Set(prev);
+            next.delete(video.id);
+            return next;
+          });
         } catch (error) {
           if (stopRequestedRef.current) {
             // Stopped by the user: back to not downloaded instead of "failed".
@@ -1301,6 +1319,32 @@ export function useChannelsController(): ChannelsContextType {
       // ignore
     }
   }, [getNetworkOptions, refreshChannels]);
+
+  // Channels followed before per-channel folders existed still follow the Channels default
+  // folder. Pin them to it once, so changing that default later only affects new follows.
+  useEffect(() => {
+    if (hasPinnedExistingChannelFolders()) return;
+    const defaultPath = loadChannelsOutputPath();
+    if (!defaultPath) return;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const channels = await getFollowedChannels();
+        for (const channel of channelsWithoutFolder(channels)) {
+          if (cancelled) return;
+          await saveChannelDownloadPath(channel, defaultPath);
+        }
+        markExistingChannelFoldersPinned();
+        if (!cancelled) await refreshChannels();
+      } catch (error) {
+        console.error('Failed to pin download folders of followed channels:', error);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshChannels]);
 
   // Load on mount
   useEffect(() => {

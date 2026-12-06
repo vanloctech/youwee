@@ -3,6 +3,7 @@ import {
   buildChannelAutoDownloadOptions,
   buildChannelCollectionOptions,
   CHANNELS_OUTPUT_PATH_KEY,
+  channelsWithoutFolder,
   loadChannelsOutputPath,
   persistManualChannelDownloadCompletion,
   resolveChannelBaseFolder,
@@ -166,5 +167,18 @@ describe('channel download folders', () => {
     } finally {
       globalThis.localStorage = previous;
     }
+  });
+});
+
+describe('channelsWithoutFolder', () => {
+  test('lists only channels that still follow the Channels default folder', () => {
+    const channels = [
+      { id: 'a', download_path: '/dl/Politics' },
+      { id: 'b', download_path: null },
+      { id: 'c', download_path: '  ' },
+      { id: 'd' },
+    ];
+
+    expect(channelsWithoutFolder(channels).map((channel) => channel.id)).toEqual(['b', 'c', 'd']);
   });
 });
