@@ -32,6 +32,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useDependencies } from '@/contexts/DependenciesContext';
 import { useDownload } from '@/contexts/download-context';
+import { useUpdateAllDependencies } from '@/hooks/useUpdateAllDependencies';
 import { formatDependencyProgressLabel } from '@/lib/dependency-progress';
 import type { DependencySource, YtdlpChannel } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -113,6 +114,15 @@ export function DependenciesSection({ highlightId }: DependenciesSectionProps) {
     downloadGalleryDl,
     checkGalleryDlUpdate,
   } = useDependencies();
+  const { t: tCommon } = useTranslation('common');
+  const {
+    availableUpdates,
+    isCheckingAllUpdates,
+    checkAllUpdates,
+    isUpdatingAll,
+    isDownloadRunning,
+    runUpdateAll,
+  } = useUpdateAllDependencies();
 
   // Compare versions with normalization to avoid false positives (e.g. "v2026.02.04")
   const normalizeVersion = (v: string) => v.trim().replace(/^v/i, '');
@@ -240,6 +250,47 @@ export function DependenciesSection({ highlightId }: DependenciesSectionProps) {
           icon={<Package className="w-5 h-5 text-white" />}
           iconClassName="bg-gradient-to-br from-orange-500 to-red-600 shadow-orange-500/20"
         >
+          {/* Check / update every dependency at once */}
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {isDownloadRunning && availableUpdates.length > 0 && (
+              <span className="mr-auto text-xs text-amber-600 dark:text-amber-400">
+                {tCommon('dependencyUpdates.waitForDownloads')}
+              </span>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void checkAllUpdates()}
+              disabled={isCheckingAllUpdates || isUpdatingAll}
+            >
+              {isCheckingAllUpdates ? (
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-4 h-4 mr-1.5" />
+              )}
+              {tCommon('dependencyUpdates.checkAll')}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => void runUpdateAll()}
+              disabled={
+                availableUpdates.length === 0 ||
+                isUpdatingAll ||
+                isCheckingAllUpdates ||
+                isDownloadRunning
+              }
+            >
+              {isUpdatingAll ? (
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 mr-1.5" />
+              )}
+              {availableUpdates.length > 0
+                ? tCommon('dependencyUpdates.updateAllCount', { count: availableUpdates.length })
+                : tCommon('dependencyUpdates.updateAll')}
+            </Button>
+          </div>
+
           {/* yt-dlp */}
           <SettingsCard id="ytdlp" highlight={highlightId === 'ytdlp'}>
             {/* Header: icon + name + version + refresh */}
@@ -605,7 +656,7 @@ export function DependenciesSection({ highlightId }: DependenciesSectionProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={isFfmpegSystemSource ? checkFfmpeg : checkFfmpegUpdate}
+                  onClick={() => (isFfmpegSystemSource ? checkFfmpeg() : checkFfmpegUpdate())}
                   disabled={
                     ffmpegLoading ||
                     ffmpegDownloading ||
@@ -748,7 +799,7 @@ export function DependenciesSection({ highlightId }: DependenciesSectionProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={checkDenoUpdate}
+                  onClick={() => checkDenoUpdate()}
                   disabled={
                     denoLoading ||
                     denoDownloading ||

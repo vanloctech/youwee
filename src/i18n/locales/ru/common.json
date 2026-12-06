@@ -18,6 +18,24 @@
     "collapse": "Свернуть",
     "expand": "Развернуть"
   },
+  "dependencyUpdates": {
+    "short": "Обновления",
+    "title": "Обновления компонентов",
+    "available": "Доступно обновлений: {{count}}",
+    "upToDate": "Все компоненты обновлены",
+    "updateAll": "Обновить все",
+    "updateAllCount": "Обновить все ({{count}})",
+    "checkAll": "Проверить все",
+    "updating": "Обновление…",
+    "updatingName": "Обновление {{name}}…",
+    "waitForDownloads": "Дождитесь завершения текущих загрузок перед обновлением.",
+    "details": "Подробнее",
+    "openDependencies": "Открыть компоненты",
+    "doneTitle": "Компоненты обновлены",
+    "doneMessage": "Обновлено: {{names}}",
+    "failedTitle": "Некоторые обновления не удались",
+    "failedMessage": "Не удалось обновить: {{names}}. Откройте «Компоненты» для подробностей."
+  },
   "language": {
     "en": "English",
     "ar": "Арабский",

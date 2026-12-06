@@ -9,6 +9,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Thêm mới
 
+- **Cập nhật tất cả thành phần** - Khi yt-dlp, FFmpeg, Deno hoặc gallery-dl có bản mới, thanh bên hiện nút Cập nhật kèm số bản cập nhật, ngay trên nút Sáng/Tối. Nút này liệt kê từng bản mới và cập nhật tất cả chỉ với một lần bấm. Cài đặt → Thành phần cũng có nút Kiểm tra tất cả và Cập nhật tất cả. Việc cập nhật chỉ chạy khi không có lượt tải nào đang chạy, và không đụng tới công cụ cài trên hệ thống
 - **Tìm lại file đã di chuyển** - Mục Library bị mất file giờ có nút Tìm file để trỏ tới vị trí mới của file. Trạng thái mất file cũng cập nhật ngay khi quay lại Youwee hoặc khi Mở thư mục thất bại, thay vì phải chờ tới 30 giây
 - **Thư mục tải riêng cho từng kênh** - Mỗi kênh đang theo dõi có thể có thư mục tải riêng (trong cài đặt kênh hoặc nút thư mục trên trang kênh). Kênh mới theo dõi giữ thư mục Channels đang chọn lúc đó
 - **Mở trang kênh** - Kênh đang theo dõi có nút Mở trang kênh trên trang kênh và trong danh sách kênh theo dõi

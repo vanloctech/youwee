@@ -18,6 +18,24 @@
     "collapse": "Yigʻish",
     "expand": "Kengaytirish"
   },
+  "dependencyUpdates": {
+    "short": "Yangilanishlar",
+    "title": "Komponentlar yangilanishi",
+    "available": "Mavjud yangilanishlar: {{count}}",
+    "upToDate": "Barcha komponentlar yangilangan",
+    "updateAll": "Hammasini yangilash",
+    "updateAllCount": "Hammasini yangilash ({{count}})",
+    "checkAll": "Hammasini tekshirish",
+    "updating": "Yangilanmoqda…",
+    "updatingName": "{{name}} yangilanmoqda…",
+    "waitForDownloads": "Yangilashdan oldin joriy yuklab olishlar tugashini kuting.",
+    "details": "Batafsil",
+    "openDependencies": "Komponentlarni ochish",
+    "doneTitle": "Komponentlar yangilandi",
+    "doneMessage": "Yangilandi: {{names}}",
+    "failedTitle": "Ba'zi yangilanishlar muvaffaqiyatsiz",
+    "failedMessage": "Yangilab bo'lmadi: {{names}}. Batafsil uchun Komponentlarni oching."
+  },
   "language": {
     "en": "English",
     "ar": "العربية",

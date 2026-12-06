@@ -18,6 +18,24 @@
     "collapse": "Recolher",
     "expand": "Expandir"
   },
+  "dependencyUpdates": {
+    "short": "Atualizações",
+    "title": "Atualizações de dependências",
+    "available": "Atualizações disponíveis: {{count}}",
+    "upToDate": "Todas as dependências estão atualizadas",
+    "updateAll": "Atualizar tudo",
+    "updateAllCount": "Atualizar tudo ({{count}})",
+    "checkAll": "Verificar tudo",
+    "updating": "Atualizando…",
+    "updatingName": "Atualizando {{name}}…",
+    "waitForDownloads": "Aguarde os downloads em andamento terminarem antes de atualizar.",
+    "details": "Detalhes",
+    "openDependencies": "Abrir dependências",
+    "doneTitle": "Dependências atualizadas",
+    "doneMessage": "Atualizado: {{names}}",
+    "failedTitle": "Algumas atualizações falharam",
+    "failedMessage": "Não foi possível atualizar: {{names}}. Abra Dependências para ver os detalhes."
+  },
   "language": {
     "en": "English",
     "ar": "Árabe",

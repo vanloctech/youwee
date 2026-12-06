@@ -18,6 +18,24 @@
     "collapse": "طي",
     "expand": "توسيع"
   },
+  "dependencyUpdates": {
+    "short": "التحديثات",
+    "title": "تحديثات المكونات",
+    "available": "التحديثات المتاحة: {{count}}",
+    "upToDate": "جميع المكونات محدّثة",
+    "updateAll": "تحديث الكل",
+    "updateAllCount": "تحديث الكل ({{count}})",
+    "checkAll": "فحص الكل",
+    "updating": "جارٍ التحديث…",
+    "updatingName": "جارٍ تحديث {{name}}…",
+    "waitForDownloads": "انتظر انتهاء التنزيلات الجارية قبل التحديث.",
+    "details": "التفاصيل",
+    "openDependencies": "فتح المكونات",
+    "doneTitle": "تم تحديث المكونات",
+    "doneMessage": "تم التحديث: {{names}}",
+    "failedTitle": "فشل بعض التحديثات",
+    "failedMessage": "تعذّر تحديث: {{names}}. افتح المكونات لمعرفة التفاصيل."
+  },
   "language": {
     "en": "English",
     "ar": "العربية",

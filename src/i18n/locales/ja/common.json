@@ -18,6 +18,24 @@
     "collapse": "折りたたむ",
     "expand": "展開する"
   },
+  "dependencyUpdates": {
+    "short": "アップデート",
+    "title": "依存関係のアップデート",
+    "available": "利用可能なアップデート: {{count}}",
+    "upToDate": "すべての依存関係は最新です",
+    "updateAll": "すべて更新",
+    "updateAllCount": "すべて更新 ({{count}})",
+    "checkAll": "すべて確認",
+    "updating": "更新中…",
+    "updatingName": "{{name}} を更新中…",
+    "waitForDownloads": "実行中のダウンロードが終わってから更新してください。",
+    "details": "詳細",
+    "openDependencies": "依存関係を開く",
+    "doneTitle": "依存関係を更新しました",
+    "doneMessage": "更新済み: {{names}}",
+    "failedTitle": "一部のアップデートに失敗しました",
+    "failedMessage": "更新できませんでした: {{names}}。詳細は依存関係を開いて確認してください。"
+  },
   "language": {
     "en": "English",
     "ar": "العربية",
