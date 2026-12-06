@@ -1,3 +1,4 @@
+import { open } from '@tauri-apps/plugin-dialog';
 import type { TFunction } from 'i18next';
 import {
   AlertCircle,
@@ -7,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileAudio,
+  FileSearch,
   FileVideo,
   Folder,
   FolderOpen,
@@ -101,6 +103,7 @@ export function HistoryItem({ entry }: HistoryItemProps) {
     openFileLocation,
     deleteEntry,
     renameEntry,
+    relocateEntry,
     redownload,
     getRedownloadTask,
     setAdvancedFilters,
@@ -113,6 +116,7 @@ export function HistoryItem({ entry }: HistoryItemProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [redownloadError, setRedownloadError] = useState<string | null>(null);
   const [renameError, setRenameError] = useState<string | null>(null);
+  const [locateError, setLocateError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [localSummary, setLocalSummary] = useState<string | undefined>(entry.summary);
@@ -175,8 +179,9 @@ export function HistoryItem({ entry }: HistoryItemProps) {
         fileExists: entry.file_exists,
         isDataExport,
         aiEnabled,
+        canLocate: Boolean(entry.filepath.trim()) && entry.format !== 'gallery',
       }),
-    [aiEnabled, entry.file_exists, isDataExport],
+    [aiEnabled, entry.file_exists, entry.filepath, entry.format, isDataExport],
   );
   const canDeleteMediaFile = Boolean(entry.file_exists && entry.filepath.trim());
   const canSplitMedia = Boolean(entry.file_exists && entry.filepath.trim() && !isDataExport);
@@ -195,8 +200,27 @@ export function HistoryItem({ entry }: HistoryItemProps) {
       await openFileLocation(entry.filepath);
     } catch (error) {
       console.error('Failed to open folder:', error);
+      // The file was probably moved or deleted: show it as missing right away.
+      void refreshHistory();
     }
-  }, [openFileLocation, entry.filepath]);
+  }, [openFileLocation, entry.filepath, refreshHistory]);
+
+  const handleLocate = useCallback(async () => {
+    setLocateError(null);
+    const lastSep = Math.max(entry.filepath.lastIndexOf('/'), entry.filepath.lastIndexOf('\\'));
+    const fileName = lastSep >= 0 ? entry.filepath.slice(lastSep + 1) : entry.filepath;
+    try {
+      const selected = await open({
+        multiple: false,
+        directory: false,
+        title: t('library.item.locateTitle', { name: fileName }),
+      });
+      if (typeof selected !== 'string') return;
+      await relocateEntry(entry.id, selected);
+    } catch (error) {
+      setLocateError(error instanceof Error ? error.message : String(error));
+    }
+  }, [entry.filepath, entry.id, relocateEntry, t]);
 
   const handleDelete = useCallback(async () => {
     setDeleteFileBehavior(loadLibraryDeleteFileBehavior());
@@ -537,6 +561,11 @@ export function HistoryItem({ entry }: HistoryItemProps) {
           </p>
         )}
         {renameError && <p className="text-xs text-destructive mt-2">{renameError}</p>}
+        {locateError && (
+          <p className="text-xs text-destructive mt-2">
+            {t('library.item.locateFailed', { error: locateError })}
+          </p>
+        )}
 
         {/* Re-download progress bar */}
         {!isDataExport && isRedownloading && (
@@ -572,6 +601,21 @@ export function HistoryItem({ entry }: HistoryItemProps) {
             >
               <FolderOpen className="w-3.5 h-3.5" />
               {t('library.item.openFolder')}
+            </button>
+          )}
+
+          {actionLayout.primary.includes('locate') && (
+            <button
+              type="button"
+              onClick={handleLocate}
+              title={t('library.item.locateHint')}
+              className={cn(
+                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium',
+                'bg-primary/10 hover:bg-primary/20 text-primary transition-colors',
+              )}
+            >
+              <FileSearch className="w-3.5 h-3.5" />
+              {t('library.item.locate')}
             </button>
           )}
 

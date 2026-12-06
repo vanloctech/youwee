@@ -7,9 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Locate moved files** - Library entries whose file is missing now have a Locate file button to point them at the file's new location. The missing state also updates when you return to Youwee or Open Folder fails, instead of after up to 30 seconds
+- **Download folder per channel** - Each followed channel can have its own download folder (in the channel's settings or the folder button on its page). New follows keep the Channels folder chosen at that time
+- **Open channel page** - Followed channels have an Open channel button on their page and in the followed channels list
+- **Subtitles on the Channels page** - The Channels settings bar now has the CC (subtitle) button. It edits the same subtitle settings as the YouTube page
+
 ### Fixed
 
 - **Windows installer icon** - The Windows setup `.exe` now shows the Youwee icon instead of the default NSIS icon
+- **Embedded subtitles** - Turning on "Embed in video" no longer leaves a separate subtitle file next to the video. The file is still kept when the format cannot hold subtitles
+- **Re-download uses your settings** - Re-downloading a Library entry now applies the current subtitle, embed thumbnail/metadata, codec, SponsorBlock and speed limit settings, and keeps the entry's time range, instead of fixed defaults
+- **Delete subtitle files with media** - "Delete media files too" now also removes the subtitle files saved next to the video
+- **Channel auto-download uses your settings** - Auto-downloads now apply the YouTube page subtitle, embed thumbnail/metadata, SponsorBlock, speed limit and filename settings, like manual Channels downloads
+- **Channel auto-download only takes new uploads** - Auto-download now downloads only the videos found in that check, not every older video still marked new
+- **Separate Channels download folder** - Changing the folder on the Channels page no longer changes the YouTube page folder (and the other way round), and auto-downloads save to the channel's folder
+- **Check channels now** - The refresh button in the followed channels list now really checks every channel for new videos, shows that it is checking and reports the result. The tray Check Now item checks right away instead of waiting for the next interval
 
 ## [0.22.0] - 2026-12-05
 

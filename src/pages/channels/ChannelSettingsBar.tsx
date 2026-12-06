@@ -1,5 +1,6 @@
 import { FileVideo, FolderOpen, Info, Music } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SubtitleSettingsPopover } from '@/components/download/SubtitleSettingsPopover';
 import {
   Select,
   SelectContent,
@@ -8,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useDownload } from '@/contexts/download-context';
 import type {
   Format,
   PreferredFps,
@@ -97,9 +99,17 @@ export function ChannelSettingsBar({
   disabled,
 }: ChannelSettingsBarProps) {
   const { t } = useTranslation('channels');
+  // Channels downloads use the YouTube page subtitle settings; edit the same ones here.
+  const {
+    settings: downloadSettings,
+    updateSubtitleMode,
+    updateSubtitleLangs,
+    updateSubtitleEmbed,
+    updateSubtitleFormat,
+  } = useDownload();
   const formatOptions = isAudioMode ? audioFormatOptions : videoFormatOptions;
   const currentVideoQuality = isAudioMode ? '1080' : quality;
-  const outputFolderName = outputPath ? outputPath.split('/').pop() || outputPath : '';
+  const outputFolderName = outputPath ? outputPath.split(/[\\/]/).pop() || outputPath : '';
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -244,6 +254,20 @@ export function ChannelSettingsBar({
           disabled={disabled}
         />
       )}
+
+      <SubtitleSettingsPopover
+        mode={downloadSettings.subtitleMode}
+        langs={downloadSettings.subtitleLangs}
+        embed={downloadSettings.subtitleEmbed}
+        format={downloadSettings.subtitleFormat}
+        disabled={disabled}
+        isAudioOnly={isAudioMode}
+        note={t('subtitlesShared')}
+        onModeChange={updateSubtitleMode}
+        onLangsChange={updateSubtitleLangs}
+        onEmbedChange={updateSubtitleEmbed}
+        onFormatChange={updateSubtitleFormat}
+      />
 
       <div className="flex-1" />
 

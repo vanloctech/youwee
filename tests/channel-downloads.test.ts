@@ -1,8 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  buildChannelAutoDownloadOptions,
   buildChannelCollectionOptions,
+  CHANNELS_OUTPUT_PATH_KEY,
+  loadChannelsOutputPath,
   persistManualChannelDownloadCompletion,
+  resolveChannelBaseFolder,
+  saveChannelsOutputPath,
+  selectAutoDownloadVideos,
 } from '../src/contexts/channels/channel-downloads';
+import { createDefaultDownloadSettings } from '../src/lib/download-settings';
 
 describe('buildChannelCollectionOptions', () => {
   test('uses the channel name as collection name when auto organize is enabled', () => {
@@ -81,5 +88,83 @@ describe('persistManualChannelDownloadCompletion', () => {
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toBeInstanceOf(Error);
+  });
+});
+
+describe('channel auto-download', () => {
+  test('downloads only the videos found in this check', () => {
+    const saved = [{ id: 'old-1' }, { id: 'new-1' }, { id: 'old-2' }, { id: 'new-2' }];
+
+    expect(selectAutoDownloadVideos(saved, ['new-1', 'new-2'])).toEqual([
+      { id: 'new-1' },
+      { id: 'new-2' },
+    ]);
+    expect(selectAutoDownloadVideos(saved, [])).toEqual([]);
+    expect(selectAutoDownloadVideos(saved, undefined)).toEqual([]);
+  });
+
+  test('uses the YouTube page subtitle, embed and SponsorBlock settings', () => {
+    const settings = createDefaultDownloadSettings({
+      subtitleMode: 'manual',
+      subtitleLangs: ['en', 'vi'],
+      subtitleEmbed: true,
+      subtitleFormat: 'srt',
+      embedThumbnail: true,
+      sponsorBlock: true,
+      sponsorBlockMode: 'mark',
+      speedLimitEnabled: true,
+      speedLimitValue: 2,
+      speedLimitUnit: 'M',
+    });
+
+    expect(
+      buildChannelAutoDownloadOptions(settings, { quality: '1080', format: 'mp4' }),
+    ).toMatchObject({
+      subtitleMode: 'manual',
+      subtitleLangs: 'en,vi',
+      subtitleEmbed: true,
+      subtitleFormat: 'srt',
+      embedMetadata: true,
+      embedThumbnail: true,
+      sponsorblockRemove: null,
+      sponsorblockMark: 'all',
+      speedLimit: '2M',
+    });
+    expect(
+      buildChannelAutoDownloadOptions(settings, { quality: 'audio', format: 'mp3' }).subtitleMode,
+    ).toBe('off');
+  });
+});
+
+describe('channel download folders', () => {
+  test('a channel folder wins over the Channels default folder', () => {
+    expect(resolveChannelBaseFolder('/dl/Politics', '/dl')).toBe('/dl/Politics');
+    expect(resolveChannelBaseFolder(null, '/dl')).toBe('/dl');
+    expect(resolveChannelBaseFolder('  ', '/dl')).toBe('/dl');
+  });
+
+  test('the Channels default folder starts from the YouTube folder, then stays separate', () => {
+    const store = new Map<string, string>();
+    const previous = globalThis.localStorage;
+    globalThis.localStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+      clear: () => store.clear(),
+      key: () => null,
+      length: 0,
+    } as Storage;
+
+    try {
+      store.set('youwee-settings', JSON.stringify({ outputPath: '/dl/youtube' }));
+      expect(loadChannelsOutputPath()).toBe('/dl/youtube');
+      expect(store.get(CHANNELS_OUTPUT_PATH_KEY)).toBe('/dl/youtube');
+
+      saveChannelsOutputPath('/dl/channels');
+      store.set('youwee-settings', JSON.stringify({ outputPath: '/dl/other' }));
+      expect(loadChannelsOutputPath()).toBe('/dl/channels');
+    } finally {
+      globalThis.localStorage = previous;
+    }
   });
 });

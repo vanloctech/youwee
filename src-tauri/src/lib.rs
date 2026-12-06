@@ -405,6 +405,7 @@ pub fn run() {
             commands::sync_asset_scope_paths,
             commands::rename_downloaded_file,
             commands::sync_history_renamed_entry,
+            commands::relocate_history_file,
             commands::split_media_segments,
             commands::update_summary,
             commands::add_summary_only_history,
@@ -484,6 +485,7 @@ pub fn run() {
             commands::get_followed_channels,
             commands::update_channel_settings,
             commands::save_channel_videos,
+            commands::check_followed_channels_now,
             commands::get_saved_channel_videos,
             commands::get_saved_channel_videos_by_video_ids,
             commands::update_channel_video_status,
@@ -569,8 +571,10 @@ fn setup_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             } else {
                 match id {
                     "check_now" => {
-                        services::polling::stop_polling();
-                        services::polling::start_polling(app_handle_menu.clone());
+                        let app = app_handle_menu.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = services::polling::check_all_channels_now(&app).await;
+                        });
                     }
                     "settings" => {
                         show_main_window(&app_handle_menu);

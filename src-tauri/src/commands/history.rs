@@ -143,7 +143,66 @@ fn delete_history_media_file(filepath: &str) -> Result<(), String> {
         return Err("Refusing to delete a directory from Library item deletion".to_string());
     }
 
-    std::fs::remove_file(path).map_err(|e| format!("Failed to delete media file: {}", e))
+    std::fs::remove_file(path).map_err(|e| format!("Failed to delete media file: {}", e))?;
+    remove_sidecar_subtitle_files(path);
+    Ok(())
+}
+
+const SIDECAR_SUBTITLE_EXTENSIONS: [&str; 4] = ["srt", "vtt", "ass", "lrc"];
+
+/// yt-dlp writes subtitles next to the media as `<name>.<lang>.<ext>`, e.g. `Video.en.srt`.
+fn is_sidecar_subtitle_name(media_stem: &str, file_name: &str) -> bool {
+    let Some(rest) = file_name.strip_prefix(media_stem) else {
+        return false;
+    };
+    let Some(rest) = rest.strip_prefix('.') else {
+        return false;
+    };
+    let (lang, ext) = match rest.rsplit_once('.') {
+        Some((lang, ext)) => (lang, ext),
+        None => ("", rest),
+    };
+    let is_subtitle_ext = SIDECAR_SUBTITLE_EXTENSIONS
+        .iter()
+        .any(|known| ext.eq_ignore_ascii_case(known));
+    let is_lang_tag = lang.len() <= 35
+        && lang
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_');
+    is_subtitle_ext && is_lang_tag
+}
+
+/// Removes the subtitle files yt-dlp saved next to a deleted media file. Failures are ignored:
+/// the media itself is already gone and the Library entry should still be removed.
+fn remove_sidecar_subtitle_files(media_path: &Path) -> usize {
+    let (Some(dir), Some(stem)) = (
+        media_path.parent(),
+        media_path.file_stem().and_then(|stem| stem.to_str()),
+    ) else {
+        return 0;
+    };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return 0;
+    };
+
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        let is_file = entry
+            .file_type()
+            .map(|kind| kind.is_file())
+            .unwrap_or(false);
+        if is_file
+            && is_sidecar_subtitle_name(stem, name)
+            && std::fs::remove_file(entry.path()).is_ok()
+        {
+            removed += 1;
+        }
+    }
+    removed
 }
 
 #[tauri::command]
@@ -308,6 +367,36 @@ pub fn rename_downloaded_file(
         new_filepath,
         new_title,
     })
+}
+
+/// Points a Library entry at a media file the user moved or renamed outside Youwee.
+#[tauri::command]
+pub fn relocate_history_file(id: String, filepath: String) -> Result<HistoryEntry, String> {
+    let new_path = validate_relocated_file(&filepath)?;
+    let entry = get_history_entries_by_ids_from_db(vec![id.clone()])?
+        .into_iter()
+        .next()
+        .ok_or_else(|| "History entry not found".to_string())?;
+
+    update_history_filepath_and_title_by_id(id.clone(), new_path, entry.title)?;
+    get_history_entries_by_ids_from_db(vec![id])?
+        .into_iter()
+        .next()
+        .ok_or_else(|| "History entry not found".to_string())
+}
+
+fn validate_relocated_file(filepath: &str) -> Result<String, String> {
+    let trimmed = filepath.trim();
+    let path = Path::new(trimmed);
+    if trimmed.is_empty() || !path.is_absolute() {
+        return Err("Choose a file on this computer".to_string());
+    }
+    let metadata =
+        std::fs::metadata(path).map_err(|e| format!("Cannot read the selected file: {}", e))?;
+    if !metadata.is_file() {
+        return Err("The selected path is not a file".to_string());
+    }
+    Ok(trimmed.to_string())
 }
 
 #[tauri::command]
@@ -482,6 +571,61 @@ mod tests {
 
         delete_history_media_file(missing.to_str().expect("utf8 path"))
             .expect("missing media file should not fail");
+    }
+
+    #[test]
+    fn delete_history_media_file_removes_its_subtitle_files() {
+        let file = make_temp_file("My Video.mp4");
+        let dir = file.parent().expect("temp dir").to_path_buf();
+        for name in [
+            "My Video.en.srt",
+            "My Video.zh-Hans.vtt",
+            "My Video.srt",
+            "My Video Part 2.en.srt",
+            "My Video.en.txt",
+            "My Video.jpg",
+            "Other.en.srt",
+        ] {
+            fs::write(dir.join(name), b"x").expect("write sidecar");
+        }
+
+        delete_history_media_file(file.to_str().expect("utf8 path")).expect("delete media file");
+
+        assert!(!file.exists());
+        assert!(!dir.join("My Video.en.srt").exists());
+        assert!(!dir.join("My Video.zh-Hans.vtt").exists());
+        assert!(!dir.join("My Video.srt").exists());
+        assert!(dir.join("My Video Part 2.en.srt").exists());
+        assert!(dir.join("My Video.en.txt").exists());
+        assert!(dir.join("My Video.jpg").exists());
+        assert!(dir.join("Other.en.srt").exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn sidecar_subtitle_names_need_a_language_tag_and_subtitle_extension() {
+        assert!(is_sidecar_subtitle_name("Clip", "Clip.en.srt"));
+        assert!(is_sidecar_subtitle_name("Clip", "Clip.en-US.ASS"));
+        assert!(is_sidecar_subtitle_name("Clip", "Clip.lrc"));
+        assert!(!is_sidecar_subtitle_name("Clip", "Clip2.en.srt"));
+        assert!(!is_sidecar_subtitle_name("Clip", "Clip.en.final.srt"));
+        assert!(!is_sidecar_subtitle_name("Clip", "Clip.mp4"));
+    }
+
+    #[test]
+    fn relocated_files_must_be_existing_regular_files() {
+        let file = make_temp_file("moved.mp4");
+        let dir = file.parent().expect("temp dir").to_path_buf();
+
+        assert_eq!(
+            validate_relocated_file(file.to_str().expect("utf8 path")).expect("valid file"),
+            file.to_string_lossy()
+        );
+        assert!(validate_relocated_file(dir.to_str().expect("utf8 path")).is_err());
+        assert!(validate_relocated_file(&dir.join("missing.mp4").to_string_lossy()).is_err());
+        assert!(validate_relocated_file("relative/video.mp4").is_err());
+        assert!(validate_relocated_file("  ").is_err());
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

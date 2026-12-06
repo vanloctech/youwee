@@ -33,6 +33,9 @@ pub struct FollowedChannel {
     pub download_audio_bitrate: String,          // audio bitrate (128, 192, 256, 320, auto)
     pub download_preferred_fps: String,          // original, 30
     pub youtube_content_type: String,            // videos, shorts, streams, videos_shorts
+    /// Folder this channel downloads into; None follows the Channels page default folder.
+    #[serde(default)]
+    pub download_path: Option<String>,
 }
 
 /// A video belonging to a followed channel

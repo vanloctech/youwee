@@ -1399,6 +1399,8 @@ export interface FollowedChannel {
   download_audio_bitrate: string; // audio bitrate (128, 192, 256, 320, auto)
   download_preferred_fps: PreferredFps; // original, 30
   youtube_content_type: YoutubeChannelContentType;
+  /** Folder this channel downloads into; empty follows the Channels page default folder. */
+  download_path?: string | null;
 }
 
 export interface ChannelVideo {

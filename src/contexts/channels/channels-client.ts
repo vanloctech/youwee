@@ -30,6 +30,8 @@ export type ChannelAutoDownloadEvent = {
   preferred_fps: string;
   audio_bitrate: string;
   download_threads: number;
+  /** Videos first seen in this check; older unwatched videos are not auto-downloaded. */
+  video_ids?: string[];
 };
 
 export async function pickChannelsOutputFolder(defaultPath?: string): Promise<string | null> {
@@ -61,6 +63,7 @@ export async function followChannelCommand(input: {
   downloadPreferredFps: string;
   downloadAudioBitrate: string;
   youtubeContentType: YoutubeChannelContentType;
+  downloadPath: string | null;
 }): Promise<string> {
   return invoke<string>('follow_channel', input);
 }
@@ -89,6 +92,7 @@ export async function updateChannelSettingsCommand(input: {
   filterMaxVideos: number | null;
   downloadThreads: number;
   youtubeContentType: YoutubeChannelContentType;
+  downloadPath: string | null;
 }): Promise<void> {
   await invoke('update_channel_settings', input);
 }
@@ -206,4 +210,16 @@ export function onChannelAutoDownload(
   handler: (event: { payload: ChannelAutoDownloadEvent }) => void,
 ): Promise<UnlistenFn> {
   return listen<ChannelAutoDownloadEvent>('channel-auto-download', handler);
+}
+
+export type CheckNowSummary = {
+  checked: number;
+  failed: number;
+  newVideos: number;
+  alreadyRunning: boolean;
+};
+
+/** Checks every followed channel for new videos right away. */
+export async function checkFollowedChannelsNow(): Promise<CheckNowSummary> {
+  return invoke<CheckNowSummary>('check_followed_channels_now');
 }

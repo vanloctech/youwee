@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Clock,
   Download,
+  ExternalLink,
   Heart,
   Link,
   ListPlus,
@@ -14,7 +15,7 @@ import {
   Tv,
   X,
 } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FFmpegRequiredDialog } from '@/components/FFmpegRequiredDialog';
 import { ThemePicker } from '@/components/settings/ThemePicker';
@@ -31,7 +32,7 @@ import type {
   VideoCodec,
   YoutubeChannelContentType,
 } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { cn, isSafeUrl } from '@/lib/utils';
 import { ChannelDetailView } from '@/pages/channels/ChannelDetailView';
 import { ChannelFetchLoadingState } from '@/pages/channels/ChannelFetchLoadingState';
 import { ChannelSettingsBar } from '@/pages/channels/ChannelSettingsBar';
@@ -50,7 +51,8 @@ export function ChannelsPage() {
   const { t } = useTranslation('channels');
   const {
     followedChannels,
-    refreshChannels,
+    checkAllChannelsNow,
+    checkingAllChannels,
     followChannel,
     unfollowChannel,
     browseUrl,
@@ -90,6 +92,37 @@ export function ChannelsPage() {
     useState<YoutubeChannelContentType>(browseYoutubeContentType);
   const [followingUrl, setFollowingUrl] = useState(false);
   const [channelsCollapsed, setChannelsCollapsed] = useState(false);
+  const [checkResult, setCheckResult] = useState<{ text: string; error: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!checkResult) return;
+    const timer = window.setTimeout(() => setCheckResult(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [checkResult]);
+
+  const handleCheckAllChannels = useCallback(async () => {
+    setCheckResult(null);
+    try {
+      const summary = await checkAllChannelsNow();
+      if (summary.alreadyRunning) {
+        setCheckResult({ text: t('checkAlreadyRunning'), error: false });
+      } else if (summary.failed > 0) {
+        setCheckResult({
+          text: t('checkResultFailed', { count: summary.failed, newCount: summary.newVideos }),
+          error: true,
+        });
+      } else if (summary.newVideos > 0) {
+        setCheckResult({ text: t('checkResultNew', { count: summary.newVideos }), error: false });
+      } else {
+        setCheckResult({ text: t('checkResultNone'), error: false });
+      }
+    } catch (error) {
+      setCheckResult({
+        text: error instanceof Error ? error.message : String(error),
+        error: true,
+      });
+    }
+  }, [checkAllChannelsNow, t]);
   const showYoutubeContentType = isYoutubeChannelContentUrl(urlInput.trim());
 
   // Settings state - initialized from shared localStorage (same as DownloadPage)
@@ -577,9 +610,12 @@ export function ChannelsPage() {
                     variant="ghost"
                     size="icon"
                     className="h-6 w-6"
-                    onClick={() => refreshChannels()}
+                    onClick={handleCheckAllChannels}
+                    disabled={checkingAllChannels}
+                    title={checkingAllChannels ? t('checkingChannels') : t('checkAllNow')}
+                    aria-label={t('checkAllNow')}
                   >
-                    <RefreshCw className="w-3 h-3" />
+                    <RefreshCw className={cn('w-3 h-3', checkingAllChannels && 'animate-spin')} />
                   </Button>
                 )}
                 <Button
@@ -601,6 +637,20 @@ export function ChannelsPage() {
 
             {!channelsCollapsed && (
               <>
+                {(checkingAllChannels || checkResult) && (
+                  <p
+                    className={cn(
+                      'mx-3 mb-2 text-[11px] flex items-center gap-1.5',
+                      checkResult?.error && !checkingAllChannels
+                        ? 'text-destructive'
+                        : 'text-muted-foreground',
+                    )}
+                    aria-live="polite"
+                  >
+                    {checkingAllChannels && <Loader2 className="w-3 h-3 animate-spin" />}
+                    {checkingAllChannels ? t('checkingChannels') : checkResult?.text}
+                  </p>
+                )}
                 <div className="mx-3 h-px bg-gradient-to-r from-transparent via-border/40 to-transparent" />
 
                 <div className="flex-1 overflow-y-auto px-2 py-2 space-y-1">
@@ -678,6 +728,19 @@ export function ChannelsPage() {
                               )}
                             </div>
                           </button>
+                          {isSafeUrl(channel.url) && (
+                            <a
+                              href={channel.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute top-1.5 right-7 w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity bg-muted/80 hover:bg-primary/15 hover:text-primary"
+                              title={t('openChannel')}
+                              aria-label={t('openChannel')}
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
                           <button
                             type="button"
                             onClick={(e) => {
