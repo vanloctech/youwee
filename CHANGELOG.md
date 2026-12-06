@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Update all dependencies** - When yt-dlp, FFmpeg, Deno or gallery-dl have a new version, an Updates button with the number of updates appears above the Light/Dark toggle in the sidebar. It lists each new version and updates them all with one click. Settings → Dependencies also has Check all and Update all buttons. Updating waits until no download is running, and system-installed tools are never touched
 - **Locate moved files** - Library entries whose file is missing now have a Locate file button to point them at the file's new location. The missing state also updates when you return to Youwee or Open Folder fails, instead of after up to 30 seconds
 - **Download folder per channel** - Each followed channel can have its own download folder (in the channel's settings or the folder button on its page). New follows keep the Channels folder chosen at that time
 - **Open channel page** - Followed channels have an Open channel button on their page and in the followed channels list

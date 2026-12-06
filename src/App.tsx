@@ -225,7 +225,11 @@ function AppContent() {
 
   return (
     <>
-      <MainLayout currentPage={currentPage} onPageChange={setCurrentPage}>
+      <MainLayout
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+        onOpenDependencies={openDependenciesSettings}
+      >
         {currentPage === 'youtube' && (
           <DownloadPage onNavigateToSettings={() => openSettingsPage('general')} />
         )}

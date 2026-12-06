@@ -18,6 +18,24 @@
     "collapse": "Restrânge",
     "expand": "Extinde"
   },
+  "dependencyUpdates": {
+    "short": "Actualizări",
+    "title": "Actualizări dependențe",
+    "available": "Actualizări disponibile: {{count}}",
+    "upToDate": "Toate dependențele sunt la zi",
+    "updateAll": "Actualizează tot",
+    "updateAllCount": "Actualizează tot ({{count}})",
+    "checkAll": "Verifică tot",
+    "updating": "Se actualizează…",
+    "updatingName": "Se actualizează {{name}}…",
+    "waitForDownloads": "Așteaptă terminarea descărcărilor în curs înainte de actualizare.",
+    "details": "Detalii",
+    "openDependencies": "Deschide Dependențe",
+    "doneTitle": "Dependențe actualizate",
+    "doneMessage": "Actualizat: {{names}}",
+    "failedTitle": "Unele actualizări au eșuat",
+    "failedMessage": "Nu s-a putut actualiza: {{names}}. Deschide Dependențe pentru detalii."
+  },
   "language": {
     "en": "English",
     "ar": "العربية",

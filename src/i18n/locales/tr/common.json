@@ -18,6 +18,24 @@
     "collapse": "Daralt",
     "expand": "Genişlet"
   },
+  "dependencyUpdates": {
+    "short": "Güncellemeler",
+    "title": "Bağımlılık güncellemeleri",
+    "available": "Mevcut güncellemeler: {{count}}",
+    "upToDate": "Tüm bağımlılıklar güncel",
+    "updateAll": "Tümünü güncelle",
+    "updateAllCount": "Tümünü güncelle ({{count}})",
+    "checkAll": "Tümünü kontrol et",
+    "updating": "Güncelleniyor…",
+    "updatingName": "{{name}} güncelleniyor…",
+    "waitForDownloads": "Güncellemeden önce devam eden indirmelerin bitmesini bekleyin.",
+    "details": "Ayrıntılar",
+    "openDependencies": "Bağımlılıkları aç",
+    "doneTitle": "Bağımlılıklar güncellendi",
+    "doneMessage": "Güncellendi: {{names}}",
+    "failedTitle": "Bazı güncellemeler başarısız oldu",
+    "failedMessage": "Güncellenemedi: {{names}}. Ayrıntılar için Bağımlılıklar'ı açın."
+  },
   "language": {
     "en": "English",
     "ar": "العربية",

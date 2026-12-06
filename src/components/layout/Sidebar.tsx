@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTheme } from '@/contexts/ThemeContext';
 import { cn } from '@/lib/utils';
+import { DependencyUpdatesButton } from './DependencyUpdatesButton';
 
 export type Page =
   | 'youtube'
@@ -37,6 +38,7 @@ export type Page =
 interface SidebarProps {
   currentPage: Page;
   onPageChange: (page: Page) => void;
+  onOpenDependencies?: () => void;
 }
 
 interface NavItem {
@@ -103,7 +105,7 @@ const navItems: NavItem[] = [
   },
 ];
 
-export function Sidebar({ currentPage, onPageChange }: SidebarProps) {
+export function Sidebar({ currentPage, onPageChange, onOpenDependencies }: SidebarProps) {
   const { t } = useTranslation('common');
   const [isCollapsed, setIsCollapsed] = useState(true);
   const { mode, toggleMode } = useTheme();
@@ -213,6 +215,12 @@ export function Sidebar({ currentPage, onPageChange }: SidebarProps) {
         <div className="relative p-2 space-y-1">
           {/* Divider */}
           <div className="mx-1 mb-2 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+          {/* Dependency updates (only shown when updates are available) */}
+          <DependencyUpdatesButton
+            isCollapsed={isCollapsed}
+            onOpenDependencies={onOpenDependencies}
+          />
 
           {/* Theme Toggle */}
           <Tooltip>

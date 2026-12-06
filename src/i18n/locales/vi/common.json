@@ -18,6 +18,24 @@
     "collapse": "Thu gọn",
     "expand": "Mở rộng"
   },
+  "dependencyUpdates": {
+    "short": "Cập nhật",
+    "title": "Cập nhật thành phần",
+    "available": "Có {{count}} bản cập nhật",
+    "upToDate": "Tất cả thành phần đã là bản mới nhất",
+    "updateAll": "Cập nhật tất cả",
+    "updateAllCount": "Cập nhật tất cả ({{count}})",
+    "checkAll": "Kiểm tra tất cả",
+    "updating": "Đang cập nhật…",
+    "updatingName": "Đang cập nhật {{name}}…",
+    "waitForDownloads": "Hãy đợi các lượt tải đang chạy xong rồi mới cập nhật.",
+    "details": "Chi tiết",
+    "openDependencies": "Mở Thành phần",
+    "doneTitle": "Đã cập nhật thành phần",
+    "doneMessage": "Đã cập nhật: {{names}}",
+    "failedTitle": "Một số bản cập nhật bị lỗi",
+    "failedMessage": "Không cập nhật được: {{names}}. Mở Thành phần để xem chi tiết."
+  },
   "language": {
     "en": "English",
     "ar": "Tiếng Ả Rập",

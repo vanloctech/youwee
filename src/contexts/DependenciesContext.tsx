@@ -1,8 +1,25 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { localizeUnknownError } from '@/lib/backend-error';
+import {
+  collectDependencyUpdates,
+  type DependencyId,
+  type DependencyUpdate,
+  dependenciesToCheck,
+  runDependencyUpdates,
+  type UpdateAllResult,
+} from '@/lib/dependency-updates';
 import type {
   DependencySource,
   YtdlpAllVersions,
@@ -107,7 +124,7 @@ interface DependenciesContextType {
   // Actions
   refreshYtdlpVersion: () => Promise<void>;
   checkForUpdate: (options?: { silent?: boolean }) => Promise<string | null>;
-  updateYtdlp: () => Promise<void>;
+  updateYtdlp: () => Promise<boolean>;
 
   // yt-dlp channel actions
   setYtdlpSource: (source: DependencySource) => Promise<void>;
@@ -122,7 +139,7 @@ interface DependenciesContextType {
   // FFmpeg actions
   setFfmpegSource: (source: DependencySource) => Promise<void>;
   checkFfmpeg: () => Promise<void>;
-  checkFfmpegUpdate: () => Promise<void>;
+  checkFfmpegUpdate: (options?: CheckOptions) => Promise<FfmpegUpdateInfo | null>;
   downloadFfmpeg: () => Promise<boolean>;
 
   // Deno state
@@ -138,8 +155,8 @@ interface DependenciesContextType {
 
   // Deno actions
   checkDeno: () => Promise<DenoStatus | null>;
-  checkDenoUpdate: () => Promise<void>;
-  downloadDeno: () => Promise<void>;
+  checkDenoUpdate: (options?: CheckOptions) => Promise<DenoUpdateInfo | null>;
+  downloadDeno: () => Promise<boolean>;
 
   // gallery-dl state/actions
   galleryDlStatus: GalleryDlStatus | null;
@@ -152,7 +169,24 @@ interface DependenciesContextType {
   galleryDlUpdateInfo: GalleryDlUpdateInfo | null;
   galleryDlCheckingUpdate: boolean;
   downloadGalleryDl: () => Promise<boolean>;
-  checkGalleryDlUpdate: () => Promise<void>;
+  checkGalleryDlUpdate: (options?: CheckOptions) => Promise<GalleryDlUpdateInfo | null>;
+
+  // All dependencies at once
+  /** Updates the app can install right now, in the order "Update all" runs them. */
+  availableUpdates: DependencyUpdate[];
+  isCheckingAllUpdates: boolean;
+  /** Checks every app-managed dependency for a newer version, in parallel. */
+  checkAllUpdates: (options?: CheckOptions) => Promise<void>;
+  isUpdatingAll: boolean;
+  /** Dependency "Update all" is installing right now. */
+  updatingDependency: DependencyId | null;
+  /** Updates every dependency in `availableUpdates`, one at a time, continuing after failures. */
+  updateAllDependencies: () => Promise<UpdateAllResult>;
+}
+
+interface CheckOptions {
+  /** Do not show a failed check as an error. */
+  silent?: boolean;
 }
 
 const DependenciesContext = createContext<DependenciesContextType | null>(null);
@@ -380,14 +414,16 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
   );
 
   // Check FFmpeg update
-  const checkFfmpegUpdate = useCallback(async () => {
+  const checkFfmpegUpdate = useCallback(async (options?: CheckOptions) => {
     setFfmpegCheckingUpdate(true);
-    setFfmpegError(null);
+    if (!options?.silent) setFfmpegError(null);
     try {
       const updateInfo = await invoke<FfmpegUpdateInfo>('check_ffmpeg_update');
       setFfmpegUpdateInfo(updateInfo);
+      return updateInfo;
     } catch (err) {
-      setFfmpegError(localizeUnknownError(err));
+      if (!options?.silent) setFfmpegError(localizeUnknownError(err));
+      return null;
     } finally {
       setFfmpegCheckingUpdate(false);
     }
@@ -444,14 +480,16 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Check Deno update
-  const checkDenoUpdate = useCallback(async () => {
+  const checkDenoUpdate = useCallback(async (options?: CheckOptions) => {
     setDenoCheckingUpdate(true);
-    setDenoError(null);
+    if (!options?.silent) setDenoError(null);
     try {
       const updateInfo = await invoke<DenoUpdateInfo>('check_deno_update');
       setDenoUpdateInfo(updateInfo);
+      return updateInfo;
     } catch (err) {
-      setDenoError(localizeUnknownError(err));
+      if (!options?.silent) setDenoError(localizeUnknownError(err));
+      return null;
     } finally {
       setDenoCheckingUpdate(false);
     }
@@ -482,8 +520,10 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
       setTimeout(() => setDenoSuccess(false), 3000);
       // Refresh to get full status
       await checkDeno();
+      return true;
     } catch (err) {
       setDenoError(localizeUnknownError(err));
+      return false;
     } finally {
       setDenoDownloading(false);
     }
@@ -505,14 +545,16 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Check for a newer official gallery-dl (app-managed copy only)
-  const checkGalleryDlUpdate = useCallback(async () => {
+  const checkGalleryDlUpdate = useCallback(async (options?: CheckOptions) => {
     setGalleryDlCheckingUpdate(true);
-    setGalleryDlInstallError(null);
+    if (!options?.silent) setGalleryDlInstallError(null);
     try {
       const info = await invoke<GalleryDlUpdateInfo>('check_gallerydl_update');
       setGalleryDlUpdateInfo(info);
+      return info;
     } catch (err) {
-      setGalleryDlInstallError(localizeUnknownError(err));
+      if (!options?.silent) setGalleryDlInstallError(localizeUnknownError(err));
+      return null;
     } finally {
       setGalleryDlCheckingUpdate(false);
     }
@@ -542,6 +584,27 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
     }
   }, [checkGalleryDl]);
 
+  // Check for updates
+  const checkForUpdate = useCallback(async (options?: { silent?: boolean }) => {
+    setIsChecking(true);
+    if (!options?.silent) {
+      setError(null);
+    }
+    setUpdateSuccess(false);
+    try {
+      const latest = await invoke<string>('check_ytdlp_update');
+      setLatestVersion(latest);
+      return latest;
+    } catch (err) {
+      if (!options?.silent) {
+        setError(localizeUnknownError(err));
+      }
+      return null;
+    } finally {
+      setIsChecking(false);
+    }
+  }, []);
+
   // Initialize on first mount - auto download Deno and yt-dlp stable if not installed
   useEffect(() => {
     if (!initialized) {
@@ -555,15 +618,20 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
 
         await Promise.all([refreshYtdlpVersion(), checkFfmpeg()]);
         if (fSource !== 'system') {
-          checkFfmpegUpdate().catch(() => {
-            // Silently fail - update check is non-critical
-          });
+          // Silent: update check is non-critical
+          void checkFfmpegUpdate({ silent: true });
         }
 
         if (ySource !== 'system') {
           // Load channel info and auto-download stable if needed
           refreshAllYtdlpVersions().then(async (versions) => {
             if (!versions) return;
+            // Silent startup check so the sidebar can show available updates
+            if (versions.current_channel === 'bundled') {
+              void checkForUpdate({ silent: true });
+            } else if (!versions.using_fallback) {
+              void checkChannelUpdate(versions.current_channel as YtdlpChannel, { silent: true });
+            }
             // Auto-download stable if channel is stable/nightly but binary not installed
             if (versions.using_fallback && versions.current_channel !== 'bundled') {
               setIsAutoDownloadingYtdlp(true);
@@ -598,6 +666,9 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
       // Check Deno and auto-download if not installed
       checkDeno().then(async (status) => {
         if (!status) return;
+        if (status.installed && !status.is_system) {
+          void checkDenoUpdate({ silent: true });
+        }
         // Auto-download Deno if not installed (for YouTube support)
         if (!status.installed) {
           setIsAutoDownloadingDeno(true);
@@ -626,9 +697,7 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
       checkGalleryDl()
         .then((status) => {
           if (status?.installed && !status.is_system) {
-            checkGalleryDlUpdate().catch(() => {
-              // Non-critical
-            });
+            void checkGalleryDlUpdate({ silent: true });
           }
         })
         .catch(() => {
@@ -641,7 +710,10 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
     refreshAllYtdlpVersions,
     checkFfmpeg,
     checkFfmpegUpdate,
+    checkForUpdate,
+    checkChannelUpdate,
     checkDeno,
+    checkDenoUpdate,
     checkGalleryDl,
     checkGalleryDlUpdate,
   ]);
@@ -685,27 +757,6 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Check for updates
-  const checkForUpdate = useCallback(async (options?: { silent?: boolean }) => {
-    setIsChecking(true);
-    if (!options?.silent) {
-      setError(null);
-    }
-    setUpdateSuccess(false);
-    try {
-      const latest = await invoke<string>('check_ytdlp_update');
-      setLatestVersion(latest);
-      return latest;
-    } catch (err) {
-      if (!options?.silent) {
-        setError(localizeUnknownError(err));
-      }
-      return null;
-    } finally {
-      setIsChecking(false);
-    }
-  }, []);
-
   // Update yt-dlp
   const updateYtdlp = useCallback(async () => {
     setIsUpdating(true);
@@ -721,12 +772,139 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
       setUpdateSuccess(true);
       // Hide success message after 3 seconds
       setTimeout(() => setUpdateSuccess(false), 3000);
+      return true;
     } catch (err) {
       setError(localizeUnknownError(err));
+      return false;
     } finally {
       setIsUpdating(false);
     }
   }, [refreshYtdlpVersion]);
+
+  const availableUpdates = useMemo(
+    () =>
+      collectDependencyUpdates({
+        ytdlpSource,
+        ytdlpChannel,
+        ytdlpVersion: ytdlpInfo?.version ?? null,
+        ytdlpUsingFallback: ytdlpAllVersions?.using_fallback === true,
+        ytdlpLatestVersion: latestVersion,
+        ytdlpChannelUpdateInfo,
+        ffmpegSource,
+        ffmpegStatus,
+        ffmpegUpdateInfo,
+        denoStatus,
+        denoUpdateInfo,
+        galleryDlStatus,
+        galleryDlUpdateInfo,
+      }),
+    [
+      ytdlpSource,
+      ytdlpChannel,
+      ytdlpInfo,
+      ytdlpAllVersions,
+      latestVersion,
+      ytdlpChannelUpdateInfo,
+      ffmpegSource,
+      ffmpegStatus,
+      ffmpegUpdateInfo,
+      denoStatus,
+      denoUpdateInfo,
+      galleryDlStatus,
+      galleryDlUpdateInfo,
+    ],
+  );
+
+  const [isCheckingAllUpdates, setIsCheckingAllUpdates] = useState(false);
+  const checkAllUpdates = useCallback(
+    async (options?: CheckOptions) => {
+      const ids = dependenciesToCheck({
+        ytdlpSource,
+        ytdlpVersion: ytdlpInfo?.version ?? null,
+        ffmpegSource,
+        ffmpegStatus,
+        denoStatus,
+        galleryDlStatus,
+      });
+      setIsCheckingAllUpdates(true);
+      try {
+        await Promise.all(
+          ids.map((id) => {
+            switch (id) {
+              case 'ytdlp':
+                if (ytdlpChannel === 'bundled') return checkForUpdate(options);
+                if (ytdlpAllVersions?.using_fallback) return null;
+                return checkChannelUpdate(ytdlpChannel, options);
+              case 'ffmpeg':
+                return checkFfmpegUpdate(options);
+              case 'deno':
+                return checkDenoUpdate(options);
+              default:
+                return checkGalleryDlUpdate(options);
+            }
+          }),
+        );
+      } finally {
+        setIsCheckingAllUpdates(false);
+      }
+    },
+    [
+      ytdlpSource,
+      ytdlpInfo,
+      ytdlpChannel,
+      ytdlpAllVersions,
+      ffmpegSource,
+      ffmpegStatus,
+      denoStatus,
+      galleryDlStatus,
+      checkForUpdate,
+      checkChannelUpdate,
+      checkFfmpegUpdate,
+      checkDenoUpdate,
+      checkGalleryDlUpdate,
+    ],
+  );
+
+  const [isUpdatingAll, setIsUpdatingAll] = useState(false);
+  const [updatingDependency, setUpdatingDependency] = useState<DependencyId | null>(null);
+  const updateAllRunningRef = useRef(false);
+  const updateAllDependencies = useCallback(async (): Promise<UpdateAllResult> => {
+    if (updateAllRunningRef.current) return { updated: [], failed: [] };
+    updateAllRunningRef.current = true;
+    setIsUpdatingAll(true);
+    try {
+      return await runDependencyUpdates(
+        availableUpdates.map((update) => update.id),
+        (id) => {
+          switch (id) {
+            case 'ytdlp':
+              return ytdlpChannel === 'bundled'
+                ? updateYtdlp()
+                : downloadChannelBinary(ytdlpChannel);
+            case 'ffmpeg':
+              return downloadFfmpeg();
+            case 'deno':
+              return downloadDeno();
+            case 'gallerydl':
+              return downloadGalleryDl();
+          }
+        },
+        setUpdatingDependency,
+      );
+    } finally {
+      updateAllRunningRef.current = false;
+      setUpdatingDependency(null);
+      setIsUpdatingAll(false);
+    }
+  }, [
+    availableUpdates,
+    ytdlpChannel,
+    updateYtdlp,
+    downloadChannelBinary,
+    downloadFfmpeg,
+    downloadDeno,
+    downloadGalleryDl,
+  ]);
 
   return (
     <DependenciesContext.Provider
@@ -797,6 +975,12 @@ export function DependenciesProvider({ children }: { children: ReactNode }) {
         galleryDlCheckingUpdate,
         downloadGalleryDl,
         checkGalleryDlUpdate,
+        availableUpdates,
+        isCheckingAllUpdates,
+        checkAllUpdates,
+        isUpdatingAll,
+        updatingDependency,
+        updateAllDependencies,
       }}
     >
       {children}

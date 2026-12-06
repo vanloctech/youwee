@@ -18,6 +18,24 @@
     "collapse": "ย่อ",
     "expand": "ขยาย"
   },
+  "dependencyUpdates": {
+    "short": "อัปเดต",
+    "title": "อัปเดตส่วนประกอบ",
+    "available": "มีอัปเดต {{count}} รายการ",
+    "upToDate": "ส่วนประกอบทั้งหมดเป็นเวอร์ชันล่าสุด",
+    "updateAll": "อัปเดตทั้งหมด",
+    "updateAllCount": "อัปเดตทั้งหมด ({{count}})",
+    "checkAll": "ตรวจสอบทั้งหมด",
+    "updating": "กำลังอัปเดต…",
+    "updatingName": "กำลังอัปเดต {{name}}…",
+    "waitForDownloads": "โปรดรอให้การดาวน์โหลดที่กำลังทำงานเสร็จก่อนอัปเดต",
+    "details": "รายละเอียด",
+    "openDependencies": "เปิดส่วนประกอบ",
+    "doneTitle": "อัปเดตส่วนประกอบแล้ว",
+    "doneMessage": "อัปเดตแล้ว: {{names}}",
+    "failedTitle": "อัปเดตบางรายการไม่สำเร็จ",
+    "failedMessage": "อัปเดตไม่ได้: {{names}} เปิดส่วนประกอบเพื่อดูรายละเอียด"
+  },
   "language": {
     "en": "English",
     "ar": "อาหรับ",

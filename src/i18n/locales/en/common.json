@@ -18,6 +18,24 @@
     "collapse": "Collapse",
     "expand": "Expand"
   },
+  "dependencyUpdates": {
+    "short": "Updates",
+    "title": "Dependency updates",
+    "available": "Updates available: {{count}}",
+    "upToDate": "All dependencies are up to date",
+    "updateAll": "Update all",
+    "updateAllCount": "Update all ({{count}})",
+    "checkAll": "Check all",
+    "updating": "Updating…",
+    "updatingName": "Updating {{name}}…",
+    "waitForDownloads": "Wait for running downloads to finish before updating.",
+    "details": "Details",
+    "openDependencies": "Open Dependencies",
+    "doneTitle": "Dependencies updated",
+    "doneMessage": "Updated: {{names}}",
+    "failedTitle": "Some updates failed",
+    "failedMessage": "Could not update: {{names}}. Open Dependencies for details."
+  },
   "language": {
     "en": "English",
     "ar": "العربية",

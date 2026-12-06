@@ -18,6 +18,24 @@
     "collapse": "Réduire",
     "expand": "Développer"
   },
+  "dependencyUpdates": {
+    "short": "Mises à jour",
+    "title": "Mises à jour des dépendances",
+    "available": "Mises à jour disponibles : {{count}}",
+    "upToDate": "Toutes les dépendances sont à jour",
+    "updateAll": "Tout mettre à jour",
+    "updateAllCount": "Tout mettre à jour ({{count}})",
+    "checkAll": "Tout vérifier",
+    "updating": "Mise à jour…",
+    "updatingName": "Mise à jour de {{name}}…",
+    "waitForDownloads": "Attendez la fin des téléchargements en cours avant de mettre à jour.",
+    "details": "Détails",
+    "openDependencies": "Ouvrir les dépendances",
+    "doneTitle": "Dépendances mises à jour",
+    "doneMessage": "Mis à jour : {{names}}",
+    "failedTitle": "Certaines mises à jour ont échoué",
+    "failedMessage": "Impossible de mettre à jour : {{names}}. Ouvrez Dépendances pour plus de détails."
+  },
   "language": {
     "en": "English",
     "ar": "Arabe",

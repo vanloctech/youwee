@@ -18,6 +18,24 @@
     "collapse": "收起",
     "expand": "展开"
   },
+  "dependencyUpdates": {
+    "short": "更新",
+    "title": "依赖更新",
+    "available": "有 {{count}} 个可用更新",
+    "upToDate": "所有依赖均为最新版本",
+    "updateAll": "全部更新",
+    "updateAllCount": "全部更新 ({{count}})",
+    "checkAll": "全部检查",
+    "updating": "正在更新…",
+    "updatingName": "正在更新 {{name}}…",
+    "waitForDownloads": "请等待正在进行的下载完成后再更新。",
+    "details": "详情",
+    "openDependencies": "打开依赖设置",
+    "doneTitle": "依赖已更新",
+    "doneMessage": "已更新：{{names}}",
+    "failedTitle": "部分更新失败",
+    "failedMessage": "无法更新：{{names}}。打开依赖设置查看详情。"
+  },
   "language": {
     "en": "English",
     "ar": "阿拉伯语",
