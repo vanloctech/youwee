@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Channel auto-download only takes new uploads** - Auto-download now downloads only the videos found in that check, not every older video still marked new
 - **Separate Channels download folder** - Changing the folder on the Channels page no longer changes the YouTube page folder (and the other way round), and auto-downloads save to the channel's folder
 - **Check channels now** - The refresh button in the followed channels list now really checks every channel for new videos, shows that it is checking and reports the result. The tray Check Now item checks right away instead of waiting for the next interval
+- **Channel selection after download** - Videos downloaded from the Channels page are no longer kept selected
+- **Followed channels keep their folder** - Channels followed before this version are pinned to the current Channels folder once, so changing the Channels folder later only affects newly followed channels
 
 ## [0.22.0] - 2026-12-05
 

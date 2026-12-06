@@ -146,3 +146,24 @@ export function buildChannelAutoDownloadOptions(
     filenameMetadataPosition: settings.filenameMetadataPosition,
   };
 }
+
+const CHANNEL_FOLDERS_PINNED_KEY = 'youwee-channel-folders-pinned';
+
+/** Channels that still follow the Channels default folder instead of having their own. */
+export function channelsWithoutFolder<T extends { download_path?: string | null }>(
+  channels: T[],
+): T[] {
+  return channels.filter((channel) => !channel.download_path?.trim());
+}
+
+export function hasPinnedExistingChannelFolders(): boolean {
+  return readStorage(CHANNEL_FOLDERS_PINNED_KEY) === 'true';
+}
+
+export function markExistingChannelFoldersPinned(): void {
+  try {
+    localStorage.setItem(CHANNEL_FOLDERS_PINNED_KEY, 'true');
+  } catch {
+    /* ignore */
+  }
+}
