@@ -17,6 +17,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Sửa lỗi
 
+- **Chọn nhiều trong Library nhanh hơn** - Chọn mục trong Library lớn giờ phản hồi ngay, không còn trễ khoảng một giây mỗi lần bấm
 - **Icon bộ cài Windows** - File cài đặt `.exe` trên Windows giờ dùng icon Youwee thay cho icon mặc định của NSIS
 - **Nhúng phụ đề** - Khi bật "Nhúng vào video", app không còn để lại file phụ đề riêng cạnh video. File vẫn được giữ nếu định dạng video không nhúng được phụ đề
 - **Tải lại dùng đúng cài đặt** - Tải lại một mục trong Library giờ áp dụng cài đặt hiện tại về phụ đề, nhúng thumbnail/metadata, codec, SponsorBlock, giới hạn tốc độ và giữ khoảng thời gian đã cắt, thay vì giá trị cố định
