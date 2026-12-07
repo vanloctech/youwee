@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Faster Library multi-select** - Selecting entries in a large Library now responds right away instead of lagging about a second per click
 - **Windows installer icon** - The Windows setup `.exe` now shows the Youwee icon instead of the default NSIS icon
 - **Embedded subtitles** - Turning on "Embed in video" no longer leaves a separate subtitle file next to the video. The file is still kept when the format cannot hold subtitles
 - **Re-download uses your settings** - Re-downloading a Library entry now applies the current subtitle, embed thumbnail/metadata, codec, SponsorBlock and speed limit settings, and keeps the entry's time range, instead of fixed defaults

@@ -1,5 +1,5 @@
 import { FolderDown } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   HistoryItem,
@@ -10,6 +10,7 @@ import {
 import { ThemePicker } from '@/components/settings/ThemePicker';
 import { EmptyStateIllustration } from '@/components/shared/EmptyStateIllustration';
 import { useHistory } from '@/contexts/HistoryContext';
+import type { HistoryEntry } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 const INITIAL_VISIBLE_HISTORY_ITEMS = 10;
@@ -33,14 +34,14 @@ export function HistoryPage() {
     });
   }, [entries]);
 
-  const toggleSelected = (id: string) => {
+  const toggleSelected = useCallback((id: string) => {
     setSelectedIds((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  };
+  }, []);
 
   useEffect(() => {
     setVisibleCount(
@@ -114,29 +115,15 @@ export function HistoryPage() {
               </div>
             ) : (
               <div className="space-y-2 pb-4">
-                {visibleEntries.map((entry) =>
-                  selectionMode ? (
-                    <div key={entry.id} className="flex items-stretch gap-2">
-                      <button
-                        type="button"
-                        onClick={() => toggleSelected(entry.id)}
-                        aria-pressed={selectedIds.has(entry.id)}
-                        aria-label={entry.title}
-                        className={cn(
-                          'flex flex-shrink-0 items-center rounded-lg px-2 transition-colors hover:bg-muted/50',
-                          selectedIds.has(entry.id) && 'bg-primary/10',
-                        )}
-                      >
-                        <SelectionCheckbox checked={selectedIds.has(entry.id)} />
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <HistoryItem entry={entry} />
-                      </div>
-                    </div>
-                  ) : (
-                    <HistoryItem key={entry.id} entry={entry} />
-                  ),
-                )}
+                {visibleEntries.map((entry) => (
+                  <HistoryListRow
+                    key={entry.id}
+                    entry={entry}
+                    selectable={selectionMode}
+                    selected={selectionMode && selectedIds.has(entry.id)}
+                    onToggleSelected={toggleSelected}
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -145,3 +132,43 @@ export function HistoryPage() {
     </div>
   );
 }
+
+interface HistoryListRowProps {
+  entry: HistoryEntry;
+  selectable: boolean;
+  selected: boolean;
+  onToggleSelected: (id: string) => void;
+}
+
+/**
+ * Memoized so a selection click re-renders only the row it changes, not every entry. The
+ * item keeps its place in the tree in both modes, so toggling selection mode does not remount it.
+ */
+const HistoryListRow = memo(function HistoryListRow({
+  entry,
+  selectable,
+  selected,
+  onToggleSelected,
+}: HistoryListRowProps) {
+  return (
+    <div className="flex items-stretch gap-2">
+      {selectable && (
+        <button
+          type="button"
+          onClick={() => onToggleSelected(entry.id)}
+          aria-pressed={selected}
+          aria-label={entry.title}
+          className={cn(
+            'flex flex-shrink-0 items-center rounded-lg px-2 transition-colors hover:bg-muted/50',
+            selected && 'bg-primary/10',
+          )}
+        >
+          <SelectionCheckbox checked={selected} />
+        </button>
+      )}
+      <div className="min-w-0 flex-1">
+        <HistoryItem entry={entry} />
+      </div>
+    </div>
+  );
+});
