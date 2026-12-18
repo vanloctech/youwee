@@ -162,7 +162,7 @@ Mở rộng Youwee bằng plugin `.ywp` đã ký cho workflow sau khi tải xong
 - 🎁 Ưu đãi miễn phí: credit API miễn phí và các cộng đồng chia sẻ, cập nhật mỗi ngày
 - ⭐ Luôn miễn phí, chỉ dựa trên dữ liệu: Mozhenzhen không bán dịch vụ AI nào, xếp hạng chỉ dựa trên số liệu
 
-👉 [https://mozhenzhen.com](https://mozhenzhen.com)
+👉 [https://mozhenzhen.com/go/youwee](https://mozhenzhen.com/go/youwee)
 
 ## Xây dựng từ mã nguồn
 
