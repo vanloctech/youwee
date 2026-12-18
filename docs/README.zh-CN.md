@@ -162,7 +162,7 @@ Youwee 是一个本地工具，用于下载和处理用户提供的 URL 中的�
 - 🎁 羊毛：免费额度、公益站与羊毛随时领，每天更新
 - ⭐ 全部免费：不卖任何 AI 服务，排名只看数据
 
-👉 [https://mozhenzhen.com](https://mozhenzhen.com)
+👉 [https://mozhenzhen.com/go/youwee](https://mozhenzhen.com/go/youwee)
 
 ## 从源码构建
 

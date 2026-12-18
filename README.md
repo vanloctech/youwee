@@ -163,7 +163,7 @@ Control Youwee remotely with Telegram commands such as add, download, queue, sta
 - 🎁 Free Perks: free API credits and community hubs, updated daily
 - ⭐ Always free and data-driven: Mozhenzhen sells no AI services, rankings are based only on data
 
-👉 [https://mozhenzhen.com](https://mozhenzhen.com)
+👉 [https://mozhenzhen.com/go/youwee](https://mozhenzhen.com/go/youwee)
 
 ## Build from Source
 
