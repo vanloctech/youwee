@@ -19,6 +19,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Sửa lỗi
 
+- **Tải phụ đề vào Subtitle Workshop** - Nút "Mở trong trình soạn thảo" ở Tải phụ đề giờ thật sự tải đúng phụ đề đã chọn và mở ra, thay vì luôn báo "Đã xảy ra lỗi không xác định". Khi không lấy được danh sách phụ đề, app báo lỗi thay vì hiện một danh sách ngôn ngữ giả
 - **Settings bị cắt khi cửa sổ nhỏ** - Trang Settings và các vùng cuộn khác giờ co lại vừa cửa sổ hẹp, không còn che mất nội dung bên phải
 - **Chọn nhiều trong Library nhanh hơn** - Chọn mục trong Library lớn giờ phản hồi ngay, không còn trễ khoảng một giây mỗi lần bấm
 - **Icon bộ cài Windows** - File cài đặt `.exe` trên Windows giờ dùng icon Youwee thay cho icon mặc định của NSIS

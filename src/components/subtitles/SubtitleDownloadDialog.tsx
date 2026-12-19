@@ -5,12 +5,18 @@ import { useTranslation } from 'react-i18next';
 import { useDownload } from '@/contexts/download-context';
 import { useSubtitle } from '@/contexts/SubtitleContext';
 import { localizeUnknownError } from '@/lib/backend-error';
+import type { SubtitleFormat } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 interface SubtitleDownloadInfo {
   lang: string;
   name: string;
   is_auto: boolean;
+}
+
+interface SubtitleContent {
+  content: string;
+  format: SubtitleFormat;
 }
 
 interface SubtitleDownloadDialogProps {
@@ -65,13 +71,11 @@ export function SubtitleDownloadDialog({ open, onClose }: SubtitleDownloadDialog
     setError(null);
 
     try {
-      // Use yt-dlp to download the subtitle file content
       const proxyUrl = getProxyUrl?.();
-      const content = await invoke<string>('download_subtitle_content', {
+      const { content, format } = await invoke<SubtitleContent>('download_subtitle_content', {
         url: url.trim(),
         lang: selectedLang,
         isAuto: selectedIsAuto,
-        format: 'srt',
         cookieMode: cookieSettings?.mode || 'off',
         cookieBrowser: cookieSettings?.browser,
         cookieBrowserProfile: cookieSettings?.browserProfile,
@@ -80,12 +84,11 @@ export function SubtitleDownloadDialog({ open, onClose }: SubtitleDownloadDialog
         proxyUrl: proxyUrl || undefined,
       });
 
-      // Load into editor
-      const fileName = `${selectedLang}${selectedIsAuto ? '.auto' : ''}.srt`;
-      subtitle.loadFromContent(content, fileName, 'srt');
+      // Keep the site's format (YouTube serves VTT); the editor opens SRT, VTT and ASS.
+      const fileName = `${selectedLang}${selectedIsAuto ? '.auto' : ''}.${format}`;
+      subtitle.loadFromContent(content, fileName, format);
       onClose();
     } catch (err) {
-      // If download_subtitle_content doesn't exist yet, show error
       setError(localizeUnknownError(err));
     } finally {
       setIsDownloading(false);

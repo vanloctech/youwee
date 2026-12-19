@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Download subtitles into the Subtitle Workshop** - "Load in Editor" in Download Subtitles now really downloads the chosen track and opens it, instead of always failing with "An unexpected error occurred". The list also shows an error when subtitles cannot be fetched, instead of a made-up list of languages
 - **Settings cut off in small windows** - Settings and other scrolling panels now fit narrow windows instead of hiding content past the right edge
 - **Faster Library multi-select** - Selecting entries in a large Library now responds right away instead of lagging about a second per click
 - **Windows installer icon** - The Windows setup `.exe` now shows the Youwee icon instead of the default NSIS icon
