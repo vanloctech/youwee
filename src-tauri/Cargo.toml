@@ -47,6 +47,7 @@ tauri-plugin-notification = "2.8.1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
 base64 = "0.23"
 ed25519-dalek = "3"
+tauri-plugin-window-state = "2.5.0"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_Console"] }

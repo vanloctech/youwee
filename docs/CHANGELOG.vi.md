@@ -9,6 +9,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Thêm mới
 
+- **Nhớ kích thước cửa sổ** - Youwee giờ mở lại đúng kích thước và vị trí cửa sổ lần trước, kể cả khi đang phóng to
 - **Cập nhật tất cả thành phần** - Khi yt-dlp, FFmpeg, Deno hoặc gallery-dl có bản mới, thanh bên hiện nút Cập nhật kèm số bản cập nhật, ngay trên nút Sáng/Tối. Nút này liệt kê từng bản mới và cập nhật tất cả chỉ với một lần bấm. Cài đặt → Thành phần cũng có nút Kiểm tra tất cả và Cập nhật tất cả. Việc cập nhật chỉ chạy khi không có lượt tải nào đang chạy, và không đụng tới công cụ cài trên hệ thống
 - **Tìm lại file đã di chuyển** - Mục Library bị mất file giờ có nút Tìm file để trỏ tới vị trí mới của file. Trạng thái mất file cũng cập nhật ngay khi quay lại Youwee hoặc khi Mở thư mục thất bại, thay vì phải chờ tới 30 giây
 - **Thư mục tải riêng cho từng kênh** - Mỗi kênh đang theo dõi có thể có thư mục tải riêng (trong cài đặt kênh hoặc nút thư mục trên trang kênh). Kênh mới theo dõi giữ thư mục Channels đang chọn lúc đó
@@ -17,6 +18,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Sửa lỗi
 
+- **Settings bị cắt khi cửa sổ nhỏ** - Trang Settings và các vùng cuộn khác giờ co lại vừa cửa sổ hẹp, không còn che mất nội dung bên phải
 - **Chọn nhiều trong Library nhanh hơn** - Chọn mục trong Library lớn giờ phản hồi ngay, không còn trễ khoảng một giây mỗi lần bấm
 - **Icon bộ cài Windows** - File cài đặt `.exe` trên Windows giờ dùng icon Youwee thay cho icon mặc định của NSIS
 - **Nhúng phụ đề** - Khi bật "Nhúng vào video", app không còn để lại file phụ đề riêng cạnh video. File vẫn được giữ nếu định dạng video không nhúng được phụ đề

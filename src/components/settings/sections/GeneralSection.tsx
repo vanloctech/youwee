@@ -478,10 +478,10 @@ export function GeneralSection({ highlightId }: GeneralSectionProps) {
             label={t('extension.cliInstall')}
             description={t('extension.cliInstallDesc')}
             highlight={highlightId === 'cli-shortcut'}
-            controlClassName="md:min-w-[360px]"
+            controlClassName="md:min-w-[360px] md:shrink"
           >
             <div className="flex w-full flex-col gap-3">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <div
                   className={cn(
                     'inline-flex min-h-9 items-center gap-2 rounded-md px-3 text-sm font-medium',

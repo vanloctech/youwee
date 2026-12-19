@@ -91,7 +91,7 @@ export function SettingsRow({
         className,
       )}
     >
-      <div>
+      <div className="min-w-0 md:flex-1">
         <p className="text-sm font-medium">{label}</p>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
