@@ -9,6 +9,7 @@ và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Thêm mới
 
+- **Nút Dán trong tab Channels** - Nút Dán cạnh ô URL kênh dán link đầu tiên trong clipboard và lấy video của kênh ngay
 - **Nhớ kích thước cửa sổ** - Youwee giờ mở lại đúng kích thước và vị trí cửa sổ lần trước, kể cả khi đang phóng to
 - **Cập nhật tất cả thành phần** - Khi yt-dlp, FFmpeg, Deno hoặc gallery-dl có bản mới, thanh bên hiện nút Cập nhật kèm số bản cập nhật, ngay trên nút Sáng/Tối. Nút này liệt kê từng bản mới và cập nhật tất cả chỉ với một lần bấm. Cài đặt → Thành phần cũng có nút Kiểm tra tất cả và Cập nhật tất cả. Việc cập nhật chỉ chạy khi không có lượt tải nào đang chạy, và không đụng tới công cụ cài trên hệ thống
 - **Tìm lại file đã di chuyển** - Mục Library bị mất file giờ có nút Tìm file để trỏ tới vị trí mới của file. Trạng thái mất file cũng cập nhật ngay khi quay lại Youwee hoặc khi Mở thư mục thất bại, thay vì phải chờ tới 30 giây

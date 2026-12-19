@@ -2,6 +2,7 @@ import {
   Check,
   CheckSquare,
   ChevronRight,
+  ClipboardPaste,
   Clock,
   Download,
   ExternalLink,
@@ -177,29 +178,51 @@ export function ChannelsPage() {
     setPendingQuality(null);
   }, []);
 
+  /** Shows a URL in the input, following a YouTube URL's tab (videos, shorts, live...). */
+  const updateUrlInput = useCallback((nextUrl: string) => {
+    setUrlInput(nextUrl);
+    if (isYoutubeChannelContentUrl(nextUrl)) {
+      setYoutubeContentType(getYoutubeContentTypeFromUrl(nextUrl));
+    }
+  }, []);
+
+  const fetchUrl = useCallback(
+    (rawUrl: string, contentType: YoutubeChannelContentType) => {
+      const url = rawUrl.trim();
+      if (!url || !isSupportedPlatform(url)) return;
+      setBrowseUrl(url);
+      fetchChannelVideos(url, undefined, isYoutubeChannelContentUrl(url) ? contentType : 'videos');
+    },
+    [fetchChannelVideos, setBrowseUrl],
+  );
+
   const handleFetch = useCallback(() => {
     if (browseLoading || browseLoadingMore) {
       stopChannelFetch();
       return;
     }
+    fetchUrl(urlInput, youtubeContentType);
+  }, [browseLoading, browseLoadingMore, fetchUrl, stopChannelFetch, urlInput, youtubeContentType]);
 
-    const url = urlInput.trim();
-    if (!url) return;
-    if (!isSupportedPlatform(url)) {
-      return;
+  /** Pastes the first URL from the clipboard and fetches it right away if it is a channel. */
+  const handlePaste = useCallback(async () => {
+    let text = '';
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      return; // Clipboard access denied
     }
-    const contentType = isYoutubeChannelContentUrl(url) ? youtubeContentType : 'videos';
-    setBrowseUrl(url);
-    fetchChannelVideos(url, undefined, contentType);
-  }, [
-    browseLoading,
-    browseLoadingMore,
-    fetchChannelVideos,
-    setBrowseUrl,
-    stopChannelFetch,
-    urlInput,
-    youtubeContentType,
-  ]);
+    // Prefer the first link in the copied text; otherwise paste its first line as is.
+    const url =
+      text.split(/\s+/).find((word) => /^https?:\/\//i.test(word)) ??
+      text.trim().split('\n')[0].trim();
+    if (!url) return;
+    updateUrlInput(url);
+    fetchUrl(
+      url,
+      isYoutubeChannelContentUrl(url) ? getYoutubeContentTypeFromUrl(url) : youtubeContentType,
+    );
+  }, [fetchUrl, updateUrlInput, youtubeContentType]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -315,13 +338,7 @@ export function ChannelsPage() {
             <Input
               type="url"
               value={urlInput}
-              onChange={(e) => {
-                const nextUrl = e.target.value;
-                setUrlInput(nextUrl);
-                if (isYoutubeChannelContentUrl(nextUrl)) {
-                  setYoutubeContentType(getYoutubeContentTypeFromUrl(nextUrl));
-                }
-              }}
+              onChange={(e) => updateUrlInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('urlPlaceholder')}
               disabled={browseLoading}
@@ -346,6 +363,17 @@ export function ChannelsPage() {
               </button>
             )}
           </div>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => void handlePaste()}
+            disabled={browseLoading || browseLoadingMore}
+            className="h-11 gap-1.5 px-3 rounded-md border border-dashed border-border/70 text-sm text-muted-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-foreground"
+            title={t('paste')}
+          >
+            <ClipboardPaste className="w-4 h-4" />
+            <span className="hidden sm:inline">{t('paste')}</span>
+          </Button>
           <button
             type="button"
             className={cn(

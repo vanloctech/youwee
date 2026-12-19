@@ -4,6 +4,7 @@
   "addChannel": "Добавить канал",
   "enterUrl": "Введите URL канала (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "Вставьте URL канала...",
+  "paste": "Вставить",
   "supportedSites": "Поддерживаются",
   "fetchVideos": "Загрузить видео",
   "fetching": "Загрузка видео...",

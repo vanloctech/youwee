@@ -4,6 +4,7 @@
   "addChannel": "إضافة قناة",
   "enterUrl": "أدخل رابط القناة (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "الصق رابط القناة هنا...",
+  "paste": "لصق",
   "supportedSites": "مدعوم",
   "fetchVideos": "جلب الفيديوهات",
   "fetching": "جارٍ جلب الفيديوهات...",

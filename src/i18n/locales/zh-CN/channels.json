@@ -4,6 +4,7 @@
   "addChannel": "添加频道",
   "enterUrl": "输入频道 URL（YouTube、Bilibili、优酷）",
   "urlPlaceholder": "在此粘贴频道 URL...",
+  "paste": "粘贴",
   "supportedSites": "支持",
   "fetchVideos": "获取视频",
   "fetching": "正在获取...",

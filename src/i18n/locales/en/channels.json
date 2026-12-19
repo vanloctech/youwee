@@ -4,6 +4,7 @@
   "addChannel": "Add Channel",
   "enterUrl": "Enter channel URL (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "Paste channel URL here...",
+  "paste": "Paste",
   "supportedSites": "Supported",
   "fetchVideos": "Fetch Videos",
   "fetching": "Fetching videos...",

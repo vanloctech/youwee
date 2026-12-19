@@ -4,6 +4,7 @@
   "addChannel": "Kanal Ekle",
   "enterUrl": "Kanal URL'si girin (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "URL kanalını buraya yapıştırın...",
+  "paste": "Yapıştır",
   "supportedSites": "Destekleniyor",
   "fetchVideos": "Videoları Getir",
   "fetching": "Videolar getiriliyor...",
