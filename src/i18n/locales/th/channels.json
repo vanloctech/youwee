@@ -4,6 +4,7 @@
   "addChannel": "เพิ่มช่อง",
   "enterUrl": "กรอก URL ของช่อง (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "วาง URL ของช่องที่นี่...",
+  "paste": "วาง",
   "supportedSites": "รองรับ",
   "fetchVideos": "ดึงวิดีโอ",
   "fetching": "กำลังดึงวิดีโอ...",

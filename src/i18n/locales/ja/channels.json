@@ -4,6 +4,7 @@
   "addChannel": "チャンネルを追加",
   "enterUrl": "チャンネル URL を入力 (YouTube、Bilibili、Youku)",
   "urlPlaceholder": "ここにチャンネル URL を貼り付け...",
+  "paste": "貼り付け",
   "supportedSites": "対応サイト",
   "fetchVideos": "動画を取得",
   "fetching": "動画を取得中...",

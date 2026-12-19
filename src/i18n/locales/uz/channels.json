@@ -4,6 +4,7 @@
   "addChannel": "Kanal qoʻshish",
   "enterUrl": "URL kanaliga kiring (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "URL kanalini shu yerga joylashtiring...",
+  "paste": "Joylashtirish",
   "supportedSites": "Qoʻllab-quvvatlanadi",
   "fetchVideos": "Videolarni olish",
   "fetching": "Videolar olinmoqda...",

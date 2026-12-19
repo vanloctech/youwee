@@ -4,6 +4,7 @@
   "addChannel": "Adăugați un canal",
   "enterUrl": "Introduceți canalul URL (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "Lipiți canalul URL aici...",
+  "paste": "Lipește",
   "supportedSites": "Sprijinit",
   "fetchVideos": "Preluați videoclipuri",
   "fetching": "Se preiau videoclipuri...",

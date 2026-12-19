@@ -4,6 +4,7 @@
   "addChannel": "Thêm kênh",
   "enterUrl": "Nhập URL kênh (YouTube, Bilibili, Youku)",
   "urlPlaceholder": "Dán URL kênh vào đây...",
+  "paste": "Dán",
   "supportedSites": "Hỗ trợ",
   "fetchVideos": "Lấy danh sách video",
   "fetching": "Đang tải...",
