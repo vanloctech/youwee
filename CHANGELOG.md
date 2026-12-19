@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Remember window size** - Youwee now reopens at the size and position you left it, including maximized
 - **Update all dependencies** - When yt-dlp, FFmpeg, Deno or gallery-dl have a new version, an Updates button with the number of updates appears above the Light/Dark toggle in the sidebar. It lists each new version and updates them all with one click. Settings → Dependencies also has Check all and Update all buttons. Updating waits until no download is running, and system-installed tools are never touched
 - **Locate moved files** - Library entries whose file is missing now have a Locate file button to point them at the file's new location. The missing state also updates when you return to Youwee or Open Folder fails, instead of after up to 30 seconds
 - **Download folder per channel** - Each followed channel can have its own download folder (in the channel's settings or the folder button on its page). New follows keep the Channels folder chosen at that time
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Settings cut off in small windows** - Settings and other scrolling panels now fit narrow windows instead of hiding content past the right edge
 - **Faster Library multi-select** - Selecting entries in a large Library now responds right away instead of lagging about a second per click
 - **Windows installer icon** - The Windows setup `.exe` now shows the Youwee icon instead of the default NSIS icon
 - **Embedded subtitles** - Turning on "Embed in video" no longer leaves a separate subtitle file next to the video. The file is still kept when the format cannot hold subtitles
