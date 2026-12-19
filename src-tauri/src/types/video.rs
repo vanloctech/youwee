@@ -103,3 +103,10 @@ pub struct SubtitleInfo {
     pub name: String,
     pub is_auto: bool,
 }
+
+/// A downloaded subtitle file, as text, with the format it is in (srt, vtt or ass).
+#[derive(Clone, Serialize, Debug)]
+pub struct SubtitleContent {
+    pub content: String,
+    pub format: String,
+}

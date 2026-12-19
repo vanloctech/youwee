@@ -4,8 +4,8 @@ use crate::services::{
     run_ytdlp_json_with_cookies, run_ytdlp_with_stderr, run_ytdlp_with_stderr_and_cookies,
 };
 use crate::types::{
-    AudioTrackInfo, BackendError, FormatOption, PlaylistVideoEntry, SubtitleInfo,
-    SubtitleTrackInfo, SubtitleTrackKind, VideoInfo, VideoInfoResponse,
+    code, AudioTrackInfo, BackendError, FormatOption, PlaylistVideoEntry, SubtitleContent,
+    SubtitleInfo, SubtitleTrackInfo, SubtitleTrackKind, VideoInfo, VideoInfoResponse,
 };
 use crate::utils::{normalize_url, validate_url};
 use std::time::Duration;
@@ -1647,95 +1647,256 @@ pub async fn get_available_subtitles(
     .cloned()
     .collect();
 
-    if let Ok(text) = output {
-        let mut is_auto_section = false;
+    // Report a failed lookup instead of offering languages the video may not have.
+    let text = output?;
+    let mut is_auto_section = false;
 
-        for line in text.lines() {
-            let line = line.trim();
+    for line in text.lines() {
+        let line = line.trim();
 
-            if line.contains("automatic captions") || line.contains("auto-generated") {
-                is_auto_section = true;
-                continue;
-            }
+        if line.contains("automatic captions") || line.contains("auto-generated") {
+            is_auto_section = true;
+            continue;
+        }
 
-            if line.contains("subtitles") && !line.contains("auto") {
-                is_auto_section = false;
-                continue;
-            }
+        if line.contains("subtitles") && !line.contains("auto") {
+            is_auto_section = false;
+            continue;
+        }
 
-            if line.is_empty()
-                || line.starts_with("Language")
-                || line.starts_with("[")
-                || line.contains("Available")
+        if line.is_empty()
+            || line.starts_with("Language")
+            || line.starts_with("[")
+            || line.contains("Available")
+        {
+            continue;
+        }
+
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        if let Some(lang_code) = parts.first() {
+            let lang = lang_code.to_string();
+            if subtitles
+                .iter()
+                .any(|s| s.lang == lang && s.is_auto == is_auto_section)
             {
                 continue;
             }
 
-            let parts: Vec<&str> = line.split_whitespace().collect();
-            if let Some(lang_code) = parts.first() {
-                let lang = lang_code.to_string();
-                if subtitles
-                    .iter()
-                    .any(|s| s.lang == lang && s.is_auto == is_auto_section)
-                {
-                    continue;
-                }
+            let name = lang_names
+                .get(lang.as_str())
+                .map(|s| s.to_string())
+                .unwrap_or_else(|| lang.clone());
 
-                let name = lang_names
-                    .get(lang.as_str())
-                    .map(|s| s.to_string())
-                    .unwrap_or_else(|| lang.clone());
-
-                subtitles.push(SubtitleInfo {
-                    lang,
-                    name,
-                    is_auto: is_auto_section,
-                });
-            }
+            subtitles.push(SubtitleInfo {
+                lang,
+                name,
+                is_auto: is_auto_section,
+            });
         }
-    }
-
-    if subtitles.is_empty() {
-        subtitles = vec![
-            SubtitleInfo {
-                lang: "en".to_string(),
-                name: "English".to_string(),
-                is_auto: false,
-            },
-            SubtitleInfo {
-                lang: "vi".to_string(),
-                name: "Vietnamese".to_string(),
-                is_auto: false,
-            },
-            SubtitleInfo {
-                lang: "ja".to_string(),
-                name: "Japanese".to_string(),
-                is_auto: false,
-            },
-            SubtitleInfo {
-                lang: "es".to_string(),
-                name: "Spanish".to_string(),
-                is_auto: false,
-            },
-            SubtitleInfo {
-                lang: "ko".to_string(),
-                name: "Korean".to_string(),
-                is_auto: false,
-            },
-            SubtitleInfo {
-                lang: "zh".to_string(),
-                name: "Chinese".to_string(),
-                is_auto: false,
-            },
-        ];
     }
 
     Ok(subtitles)
 }
 
+/// Subtitle formats the Subtitle Workshop editor can open, in order of preference.
+const EDITOR_SUBTITLE_FORMATS: [&str; 3] = ["srt", "vtt", "ass"];
+
+/// Language codes come from `--list-subs`; anything else could be read as a yt-dlp pattern.
+fn is_valid_subtitle_lang(lang: &str) -> bool {
+    !lang.is_empty()
+        && lang.len() <= 32
+        && lang
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+/// Finds the downloaded subtitle file the editor can open, preferring the order above.
+fn find_editor_subtitle_file(dir: &std::path::Path) -> Option<(std::path::PathBuf, &'static str)> {
+    let files: Vec<std::path::PathBuf> = std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .map(|entry| entry.path())
+        .collect();
+    EDITOR_SUBTITLE_FORMATS.iter().find_map(|format| {
+        files
+            .iter()
+            .find(|path| {
+                path.extension()
+                    .and_then(|ext| ext.to_str())
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case(format))
+            })
+            .map(|path| (path.clone(), *format))
+    })
+}
+
+/// Downloads one subtitle track of a video and returns its text for the Subtitle Workshop.
+/// The site's own format is kept (YouTube serves VTT), so FFmpeg is not needed.
+#[tauri::command]
+pub async fn download_subtitle_content(
+    app: AppHandle,
+    url: String,
+    lang: String,
+    is_auto: bool,
+    cookie_mode: Option<String>,
+    cookie_browser: Option<String>,
+    cookie_browser_profile: Option<String>,
+    cookie_file_path: Option<String>,
+    cookie_skip_patterns: Option<Vec<String>>,
+    proxy_url: Option<String>,
+) -> Result<SubtitleContent, String> {
+    validate_url(&url).map_err(|e| BackendError::from_message(e).to_wire_string())?;
+    if !is_valid_subtitle_lang(&lang) {
+        return Err(BackendError::new(
+            code::VALIDATION_INVALID_INPUT,
+            format!("Invalid subtitle language: {}", lang),
+        )
+        .to_wire_string());
+    }
+    let url = normalize_url(&url);
+
+    let temp_dir = std::env::temp_dir().join(format!("youwee_sub_{}", Uuid::new_v4()));
+    std::fs::create_dir_all(&temp_dir).map_err(|e| {
+        BackendError::new(
+            code::IO_OPERATION_FAILED,
+            format!("Failed to create temp directory: {}", e),
+        )
+        .to_wire_string()
+    })?;
+
+    let mut args: Vec<String> = vec![
+        "--skip-download".to_string(),
+        "--no-playlist".to_string(),
+        "--ignore-no-formats-error".to_string(),
+        if is_auto {
+            "--write-auto-subs"
+        } else {
+            "--write-subs"
+        }
+        .to_string(),
+        "--sub-langs".to_string(),
+        lang.clone(),
+        "--sub-format".to_string(),
+        "srt/vtt/ass/best".to_string(),
+        "-o".to_string(),
+        temp_dir.join("subtitle").to_string_lossy().to_string(),
+        "--no-warnings".to_string(),
+        "--socket-timeout".to_string(),
+        "30".to_string(),
+    ];
+    if url.contains("youtube.com") || url.contains("youtu.be") {
+        if let Some(deno_path) = get_deno_path(&app).await {
+            args.push("--js-runtimes".to_string());
+            args.push(format!("deno:{}", deno_path.to_string_lossy()));
+        }
+    }
+    args.push("--".to_string());
+    args.push(url.clone());
+    add_log_internal(
+        "command",
+        &format!("yt-dlp {}", args.join(" ")),
+        None,
+        Some(&url),
+    )
+    .ok();
+
+    let args_ref: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+    let run = timeout(
+        Duration::from_secs(90),
+        run_ytdlp_with_stderr_and_cookies(
+            &app,
+            &args_ref,
+            cookie_mode.as_deref(),
+            cookie_browser.as_deref(),
+            cookie_browser_profile.as_deref(),
+            cookie_file_path.as_deref(),
+            cookie_skip_patterns.as_deref(),
+            proxy_url.as_deref(),
+        ),
+    )
+    .await;
+
+    let result = match run {
+        Err(_) => Err(BackendError::new(
+            code::NETWORK_TIMEOUT,
+            "Downloading the subtitle timed out",
+        )
+        .to_wire_string()),
+        // Already a wire-format error from the yt-dlp runner.
+        Ok(Err(error)) => Err(error),
+        Ok(Ok(output)) => read_downloaded_subtitle(&temp_dir, &lang, &output.stderr),
+    };
+
+    std::fs::remove_dir_all(&temp_dir).ok();
+    if let Err(error) = &result {
+        add_log_internal("error", error, None, Some(&url)).ok();
+    }
+    result
+}
+
+/// Reads the subtitle yt-dlp saved in `dir`, or explains why there is none.
+fn read_downloaded_subtitle(
+    dir: &std::path::Path,
+    lang: &str,
+    stderr: &str,
+) -> Result<SubtitleContent, String> {
+    let Some((path, format)) = find_editor_subtitle_file(dir) else {
+        return Err(parse_ytdlp_error(stderr)
+            .unwrap_or_else(|| {
+                BackendError::new(
+                    code::YT_NO_SUBTITLES,
+                    format!("No {} subtitles could be downloaded for this video", lang),
+                )
+            })
+            .to_wire_string());
+    };
+    let bytes = std::fs::read(&path).map_err(|e| {
+        BackendError::new(
+            code::IO_OPERATION_FAILED,
+            format!("Failed to read subtitle file: {}", e),
+        )
+        .to_wire_string()
+    })?;
+    Ok(SubtitleContent {
+        content: String::from_utf8_lossy(&bytes)
+            .trim_start_matches('\u{feff}')
+            .to_string(),
+        format: format.to_string(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn subtitle_lang_accepts_codes_and_rejects_patterns() {
+        for lang in ["en", "zh-Hans", "pt-BR", "xh-en", "en_US"] {
+            assert!(is_valid_subtitle_lang(lang), "{lang}");
+        }
+        for lang in ["", "en.*", "en,ja", "en ja", "../en"] {
+            assert!(!is_valid_subtitle_lang(lang), "{lang}");
+        }
+    }
+
+    #[test]
+    fn find_editor_subtitle_file_prefers_srt_then_vtt_and_skips_other_formats() {
+        let dir = std::env::temp_dir().join(format!("youwee_sub_test_{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(find_editor_subtitle_file(&dir).is_none());
+
+        std::fs::write(dir.join("subtitle.zh.json3"), "{}").unwrap();
+        assert!(find_editor_subtitle_file(&dir).is_none());
+
+        std::fs::write(dir.join("subtitle.zh.vtt"), "WEBVTT").unwrap();
+        assert_eq!(find_editor_subtitle_file(&dir).unwrap().1, "vtt");
+
+        std::fs::write(dir.join("subtitle.zh.srt"), "1").unwrap();
+        let (path, format) = find_editor_subtitle_file(&dir).unwrap();
+        assert_eq!(format, "srt");
+        assert!(path.ends_with("subtitle.zh.srt"));
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
 
     #[test]
     fn parse_basic_video_info_output_reads_printed_fields() {

@@ -354,6 +354,7 @@ pub fn run() {
             commands::get_playlist_entries,
             commands::search_youtube_videos,
             commands::get_available_subtitles,
+            commands::download_subtitle_content,
             commands::get_video_transcript,
             // yt-dlp commands
             commands::get_ytdlp_version,
