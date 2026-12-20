@@ -1,8 +1,8 @@
 {
   "title": "チャンネル",
-  "description": "YouTube、Bilibili、Youku チャンネルをフォローし、新しい動画を自動ダウンロード",
+  "description": "YouTube、Bilibili、Youku、TikTok チャンネルをフォローし、新しい動画を自動ダウンロード",
   "addChannel": "チャンネルを追加",
-  "enterUrl": "チャンネル URL を入力 (YouTube、Bilibili、Youku)",
+  "enterUrl": "チャンネル URL を入力 (YouTube、Bilibili、Youku、TikTok)",
   "urlPlaceholder": "ここにチャンネル URL を貼り付け...",
   "paste": "貼り付け",
   "supportedSites": "対応サイト",
@@ -93,7 +93,7 @@
   "videoList": "動画リスト",
   "back": "戻る",
   "error": {
-    "invalidUrl": "有効なチャンネル URL を入力してください (YouTube、Bilibili、Youku)",
+    "invalidUrl": "有効なチャンネル URL を入力してください (YouTube、Bilibili、Youku、TikTok)",
     "fetchFailed": "チャンネル動画の取得に失敗しました",
     "followFailed": "チャンネルのフォローに失敗しました",
     "alreadyFollowing": "すでにこのチャンネルをフォローしています"

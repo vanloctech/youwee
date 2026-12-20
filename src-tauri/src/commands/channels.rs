@@ -10,7 +10,10 @@ use crate::services::{
 };
 use crate::types::{ChannelInfo, ChannelVideo, FollowedChannel, PlaylistVideoEntry};
 use crate::utils::CommandExt;
-use crate::utils::{normalize_channel_content_urls, normalize_url, validate_url};
+use crate::utils::{
+    channel_entry_upload_date, channel_fallback_video_url, is_tiktok_url, is_youtube_url,
+    normalize_channel_content_urls, normalize_url, uses_flat_channel_listing, validate_url,
+};
 
 static CHANNEL_FETCH_CANCEL_GENERATION: AtomicU32 = AtomicU32::new(0);
 
@@ -40,19 +43,6 @@ fn sanitize_preferred_fps(value: Option<&str>) -> String {
     match value {
         Some("30") => "30".to_string(),
         _ => "original".to_string(),
-    }
-}
-
-/// Build a fallback video URL based on the channel's platform.
-/// Used when yt-dlp doesn't return a `url` or `webpage_url` field.
-fn build_fallback_video_url(channel_url: &str, video_id: &str) -> String {
-    if channel_url.contains("bilibili.com") || channel_url.contains("b23.tv") {
-        format!("https://www.bilibili.com/video/{}", video_id)
-    } else if channel_url.contains("youku.com") {
-        format!("https://v.youku.com/v_show/id_{}.html", video_id)
-    } else {
-        // Default to YouTube
-        format!("https://www.youtube.com/watch?v={}", video_id)
     }
 }
 
@@ -202,9 +192,7 @@ pub async fn get_channel_videos(
     let youtube_content_type = sanitize_youtube_content_type(youtube_content_type.as_deref());
     let urls = normalize_channel_content_urls(&url, Some(&youtube_content_type));
 
-    let is_youtube = urls
-        .iter()
-        .any(|url| url.contains("youtube.com") || url.contains("youtu.be"));
+    let is_youtube = urls.iter().any(|url| is_youtube_url(url));
     let max_attempts = if is_youtube { 1 } else { 2 };
 
     let mut last_error = String::new();
@@ -224,8 +212,7 @@ pub async fn get_channel_videos(
                 return Err("Channel fetch cancelled".to_string());
             }
 
-            let source_is_youtube =
-                source_url.contains("youtube.com") || source_url.contains("youtu.be");
+            let source_is_youtube = is_youtube_url(source_url);
 
             match fetch_channel_videos_once(
                 &app,
@@ -297,9 +284,7 @@ async fn fetch_channel_videos_once(
         "30".to_string(),
     ];
 
-    // Only use --flat-playlist for YouTube; other platforms (Bilibili, etc.)
-    // return minimal data in flat mode (no title, thumbnail, duration)
-    if is_youtube {
+    if uses_flat_channel_listing(url) {
         args.push("--flat-playlist".to_string());
     }
 
@@ -396,7 +381,7 @@ async fn fetch_channel_videos_once(
                 .or_else(|| json.get("webpage_url"))
                 .and_then(|v| v.as_str())
                 .map(|s| s.to_string())
-                .unwrap_or_else(|| build_fallback_video_url(url, &id));
+                .unwrap_or_else(|| channel_fallback_video_url(url, &id));
 
             let thumbnail = json
                 .get("thumbnail")
@@ -422,10 +407,7 @@ async fn fetch_channel_videos_once(
                 .and_then(|v| v.as_str())
                 .map(|s| s.to_string());
 
-            let upload_date = json
-                .get("upload_date")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string());
+            let upload_date = channel_entry_upload_date(&json);
 
             entries.push(PlaylistVideoEntry {
                 id,
@@ -532,7 +514,7 @@ pub async fn get_channel_info(
         }
     }
 
-    let is_youtube = url.contains("youtube.com") || url.contains("youtu.be");
+    let is_youtube = is_youtube_url(&url);
 
     let mut args = vec![
         "-J".to_string(),
@@ -544,9 +526,7 @@ pub async fn get_channel_info(
         "30".to_string(),
     ];
 
-    // Only use --flat-playlist for YouTube; other platforms return
-    // minimal data in flat mode (no channel name, no thumbnails)
-    if is_youtube {
+    if uses_flat_channel_listing(&url) {
         args.push("--flat-playlist".to_string());
     }
 
@@ -622,6 +602,10 @@ pub async fn get_channel_info(
         .unwrap_or("Channel")
         .to_string();
 
+    // A video's cover stands in for the avatar where the channel has none. TikTok listings
+    // carry no avatar and their cover links expire, so TikTok channels go without one.
+    let avatar_entry = first_entry.filter(|_| !is_tiktok_url(&url));
+
     // Extract avatar URL from thumbnails array
     // YouTube-specific: "avatar_uncropped" > 900x900 > yt3.googleusercontent.com
     // Generic fallback: largest thumbnail or first available
@@ -673,7 +657,7 @@ pub async fn get_channel_info(
         })
         // Fallback: try entries[0] thumbnails (for non-flat-playlist output)
         .or_else(|| {
-            first_entry
+            avatar_entry
                 .and_then(|entry| entry.get("thumbnails"))
                 .and_then(|t| t.as_array())
                 .and_then(|thumbnails| {
@@ -696,7 +680,7 @@ pub async fn get_channel_info(
         })
         // Check entries[0] "thumbnail" field
         .or_else(|| {
-            first_entry
+            avatar_entry
                 .and_then(|entry| entry.get("thumbnail"))
                 .and_then(|v| v.as_str())
                 .map(|s| s.to_string())

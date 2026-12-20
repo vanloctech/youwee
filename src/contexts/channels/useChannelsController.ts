@@ -74,6 +74,7 @@ const SUPPORTED_PLATFORMS = [
   { platform: 'youtube', hosts: ['youtube.com', 'youtu.be'] },
   { platform: 'bilibili', hosts: ['bilibili.com', 'b23.tv'] },
   { platform: 'youku', hosts: ['youku.com'] },
+  { platform: 'tiktok', hosts: ['tiktok.com'] },
 ] as const;
 
 const CHANNEL_BROWSE_BATCH_SIZE = 100;
@@ -133,6 +134,12 @@ function extractChannelFromUrl(url: string): string | null {
     if (host === 'space.bilibili.com') {
       const uidMatch = u.pathname.match(/^\/(\d+)/);
       if (uidMatch) return `UID:${uidMatch[1]}`;
+    }
+
+    // TikTok pattern: tiktok.com/@handle
+    if (host === 'tiktok.com') {
+      const atMatch = u.pathname.match(/^\/@([^/]+)/);
+      if (atMatch) return `@${atMatch[1]}`;
     }
 
     // Youku patterns: i.youku.com/i/{uid} or youku.com/profile/index/?uid={uid}
