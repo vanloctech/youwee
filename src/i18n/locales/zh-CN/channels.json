@@ -1,8 +1,8 @@
 {
   "title": "频道",
-  "description": "关注 YouTube、Bilibili 和优酷频道并自动下载新视频",
+  "description": "关注 YouTube、Bilibili、优酷和 TikTok 频道并自动下载新视频",
   "addChannel": "添加频道",
-  "enterUrl": "输入频道 URL（YouTube、Bilibili、优酷）",
+  "enterUrl": "输入频道 URL（YouTube、Bilibili、优酷、TikTok）",
   "urlPlaceholder": "在此粘贴频道 URL...",
   "paste": "粘贴",
   "supportedSites": "支持",
@@ -93,7 +93,7 @@
   "videoList": "视频列表",
   "back": "返回",
   "error": {
-    "invalidUrl": "请输入有效的频道 URL（YouTube、Bilibili 或优酷）",
+    "invalidUrl": "请输入有效的频道 URL（YouTube、Bilibili、优酷或 TikTok）",
     "fetchFailed": "获取频道视频失败",
     "followFailed": "关注频道失败",
     "alreadyFollowing": "已经关注了此频道"

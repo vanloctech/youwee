@@ -7,7 +7,10 @@ use crate::services::{
     build_cookie_args, build_site_header_args, get_deno_path, run_ytdlp_with_stderr,
 };
 use crate::types::{ChannelVideo, FollowedChannel};
-use crate::utils::normalize_channel_content_urls;
+use crate::utils::{
+    channel_entry_upload_date, channel_fallback_video_url, is_youtube_url,
+    normalize_channel_content_urls, uses_flat_channel_listing,
+};
 
 /// Cookie/proxy configuration synced from the frontend for background polling.
 #[derive(Clone, Default)]
@@ -43,17 +46,6 @@ fn get_network_config() -> PollingNetworkConfig {
         .lock()
         .map(|g| g.clone())
         .unwrap_or_default()
-}
-
-/// Build a fallback video URL based on the channel's platform.
-fn build_fallback_video_url(channel_url: &str, video_id: &str) -> String {
-    if channel_url.contains("bilibili.com") || channel_url.contains("b23.tv") {
-        format!("https://www.bilibili.com/video/{}", video_id)
-    } else if channel_url.contains("youku.com") {
-        format!("https://v.youku.com/v_show/id_{}.html", video_id)
-    } else {
-        format!("https://www.youtube.com/watch?v={}", video_id)
-    }
 }
 
 /// Flag to control polling (stop on app exit)
@@ -275,7 +267,7 @@ async fn check_channel_for_new_videos(
     let mut output = String::new();
 
     for channel_url in channel_urls {
-        let is_youtube = channel_url.contains("youtube.com") || channel_url.contains("youtu.be");
+        let is_youtube = is_youtube_url(&channel_url);
 
         let mut args = vec![
             "--dump-json".to_string(),
@@ -286,9 +278,7 @@ async fn check_channel_for_new_videos(
             limit.to_string(),
         ];
 
-        // Only use --flat-playlist for YouTube; other platforms (Bilibili, etc.)
-        // return minimal data in flat mode (no title, thumbnail, duration)
-        if is_youtube {
+        if uses_flat_channel_listing(&channel_url) {
             args.push("--flat-playlist".to_string());
         }
 
@@ -376,7 +366,7 @@ async fn check_channel_for_new_videos(
                 .or_else(|| json.get("webpage_url"))
                 .and_then(|v| v.as_str())
                 .map(|s| s.to_string())
-                .unwrap_or_else(|| build_fallback_video_url(&channel.url, &id));
+                .unwrap_or_else(|| channel_fallback_video_url(&channel.url, &id));
 
             let thumbnail = json
                 .get("thumbnail")
@@ -396,10 +386,7 @@ async fn check_channel_for_new_videos(
                 .map(|u| u.replace("http://", "https://"));
 
             let duration = json.get("duration").and_then(|v| v.as_f64());
-            let upload_date = json
-                .get("upload_date")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string());
+            let upload_date = channel_entry_upload_date(&json);
 
             // Apply filters
             if let Some(min_dur) = channel.filter_min_duration {

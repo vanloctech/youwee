@@ -1,8 +1,8 @@
 {
   "title": "Kanallar",
-  "description": "YouTube, Bilibili va Youku kanallarini kuzatib boring va yangi videolarni avtomatik yuklab oling",
+  "description": "YouTube, Bilibili, Youku va TikTok kanallarini kuzatib boring va yangi videolarni avtomatik yuklab oling",
   "addChannel": "Kanal qoʻshish",
-  "enterUrl": "URL kanaliga kiring (YouTube, Bilibili, Youku)",
+  "enterUrl": "URL kanaliga kiring (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "URL kanalini shu yerga joylashtiring...",
   "paste": "Joylashtirish",
   "supportedSites": "Qoʻllab-quvvatlanadi",
@@ -93,7 +93,7 @@
   "videoList": "Video ro'yxati",
   "back": "Orqaga",
   "error": {
-    "invalidUrl": "Yaroqli kanalni kiriting URL (YouTube, Bilibili yoki Youku)",
+    "invalidUrl": "Yaroqli kanalni kiriting URL (YouTube, Bilibili, Youku yoki TikTok)",
     "fetchFailed": "Kanal videolarini olib bo‘lmadi",
     "followFailed": "Kanalni kuzatib bo‘lmadi",
     "alreadyFollowing": "Bu kanalni allaqachon kuzatib borasiz"

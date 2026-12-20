@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **TikTok channels** - The Channels page now accepts TikTok profile links (`tiktok.com/@name`): fetch a creator's videos, follow them and auto-download new ones. TikTok sometimes blocks profile requests; using cookies can help
 - **Paste on the Channels page** - A Paste button next to the channel URL box pastes the first link from the clipboard and fetches the channel right away
 - **Remember window size** - Youwee now reopens at the size and position you left it, including maximized
 - **Update all dependencies** - When yt-dlp, FFmpeg, Deno or gallery-dl have a new version, an Updates button with the number of updates appears above the Light/Dark toggle in the sidebar. It lists each new version and updates them all with one click. Settings → Dependencies also has Check all and Update all buttons. Updating waits until no download is running, and system-installed tools are never touched

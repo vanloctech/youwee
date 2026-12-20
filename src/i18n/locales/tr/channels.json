@@ -1,8 +1,8 @@
 {
   "title": "Kanallar",
-  "description": "YouTube, Bilibili ve Youku kanallarını takip edin ve yeni videoları otomatik olarak indirin",
+  "description": "YouTube, Bilibili, Youku ve TikTok kanallarını takip edin ve yeni videoları otomatik olarak indirin",
   "addChannel": "Kanal Ekle",
-  "enterUrl": "Kanal URL'si girin (YouTube, Bilibili, Youku)",
+  "enterUrl": "Kanal URL'si girin (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "URL kanalını buraya yapıştırın...",
   "paste": "Yapıştır",
   "supportedSites": "Destekleniyor",
@@ -93,7 +93,7 @@
   "videoList": "Video Listesi",
   "back": "Geri",
   "error": {
-    "invalidUrl": "Lütfen geçerli bir kanal URL'si girin (YouTube, Bilibili veya Youku)",
+    "invalidUrl": "Lütfen geçerli bir kanal URL'si girin (YouTube, Bilibili, Youku veya TikTok)",
     "fetchFailed": "Kanal videoları getirilemedi",
     "followFailed": "Kanal takip edilemedi",
     "alreadyFollowing": "Bu kanalı zaten takip ediyorum"

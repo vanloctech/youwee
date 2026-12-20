@@ -1,8 +1,8 @@
 {
   "title": "Chaînes",
-  "description": "Suivez des chaînes YouTube, Bilibili et Youku et téléchargez automatiquement les nouvelles vidéos",
+  "description": "Suivez des chaînes YouTube, Bilibili, Youku et TikTok et téléchargez automatiquement les nouvelles vidéos",
   "addChannel": "Ajouter une chaîne",
-  "enterUrl": "Entrez l'URL de la chaîne (YouTube, Bilibili, Youku)",
+  "enterUrl": "Entrez l'URL de la chaîne (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "Collez l'URL de la chaîne ici...",
   "paste": "Coller",
   "supportedSites": "Pris en charge",
@@ -87,7 +87,7 @@
   "videoList": "Liste des vidéos",
   "back": "Retour",
   "error": {
-    "invalidUrl": "Veuillez entrer une URL de chaîne valide (YouTube, Bilibili ou Youku)",
+    "invalidUrl": "Veuillez entrer une URL de chaîne valide (YouTube, Bilibili, Youku ou TikTok)",
     "fetchFailed": "Échec de la récupération des vidéos de la chaîne",
     "followFailed": "Échec du suivi de la chaîne",
     "alreadyFollowing": "Vous suivez déjà cette chaîne"

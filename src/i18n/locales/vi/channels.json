@@ -1,8 +1,8 @@
 {
   "title": "Kênh",
-  "description": "Theo dõi kênh YouTube, Bilibili & Youku và tự động tải video mới",
+  "description": "Theo dõi kênh YouTube, Bilibili, Youku & TikTok và tự động tải video mới",
   "addChannel": "Thêm kênh",
-  "enterUrl": "Nhập URL kênh (YouTube, Bilibili, Youku)",
+  "enterUrl": "Nhập URL kênh (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "Dán URL kênh vào đây...",
   "paste": "Dán",
   "supportedSites": "Hỗ trợ",
@@ -93,7 +93,7 @@
   "videoList": "Danh sách video",
   "back": "Quay lại",
   "error": {
-    "invalidUrl": "Vui lòng nhập URL kênh hợp lệ (YouTube, Bilibili hoặc Youku)",
+    "invalidUrl": "Vui lòng nhập URL kênh hợp lệ (YouTube, Bilibili, Youku hoặc TikTok)",
     "fetchFailed": "Không thể tải danh sách video",
     "followFailed": "Không thể theo dõi kênh",
     "alreadyFollowing": "Đã theo dõi kênh này rồi"

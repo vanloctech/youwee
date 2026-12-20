@@ -404,6 +404,7 @@ export function ChannelsPage() {
           <PlatformTag platform="youtube" size="xs" />
           <PlatformTag platform="bilibili" size="xs" />
           <PlatformTag platform="youku" size="xs" />
+          <PlatformTag platform="tiktok" size="xs" />
         </div>
 
         {/* Settings Bar */}

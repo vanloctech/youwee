@@ -1,8 +1,8 @@
 {
   "title": "ช่อง",
-  "description": "ติดตามช่อง YouTube, Bilibili และ Youku แล้วดาวน์โหลดวิดีโอใหม่อัตโนมัติ",
+  "description": "ติดตามช่อง YouTube, Bilibili, Youku และ TikTok แล้วดาวน์โหลดวิดีโอใหม่อัตโนมัติ",
   "addChannel": "เพิ่มช่อง",
-  "enterUrl": "กรอก URL ของช่อง (YouTube, Bilibili, Youku)",
+  "enterUrl": "กรอก URL ของช่อง (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "วาง URL ของช่องที่นี่...",
   "paste": "วาง",
   "supportedSites": "รองรับ",
@@ -93,7 +93,7 @@
   "videoList": "รายการวิดีโอ",
   "back": "ย้อนกลับ",
   "error": {
-    "invalidUrl": "กรุณากรอก URL ช่องที่ถูกต้อง (YouTube, Bilibili หรือ Youku)",
+    "invalidUrl": "กรุณากรอก URL ช่องที่ถูกต้อง (YouTube, Bilibili, Youku หรือ TikTok)",
     "fetchFailed": "ดึงวิดีโอของช่องไม่สำเร็จ",
     "followFailed": "ติดตามช่องไม่สำเร็จ",
     "alreadyFollowing": "ติดตามช่องนี้อยู่แล้ว"

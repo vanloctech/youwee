@@ -1,8 +1,8 @@
 {
   "title": "Каналы",
-  "description": "Подписывайтесь на каналы YouTube, Bilibili и Youku и автоматически загружайте новые видео",
+  "description": "Подписывайтесь на каналы YouTube, Bilibili, Youku и TikTok и автоматически загружайте новые видео",
   "addChannel": "Добавить канал",
-  "enterUrl": "Введите URL канала (YouTube, Bilibili, Youku)",
+  "enterUrl": "Введите URL канала (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "Вставьте URL канала...",
   "paste": "Вставить",
   "supportedSites": "Поддерживаются",
@@ -87,7 +87,7 @@
   "videoList": "Список видео",
   "back": "Назад",
   "error": {
-    "invalidUrl": "Пожалуйста, введите корректный URL канала (YouTube, Bilibili или Youku)",
+    "invalidUrl": "Пожалуйста, введите корректный URL канала (YouTube, Bilibili, Youku или TikTok)",
     "fetchFailed": "Не удалось загрузить видео канала",
     "followFailed": "Не удалось подписаться на канал",
     "alreadyFollowing": "Вы уже подписаны на этот канал"

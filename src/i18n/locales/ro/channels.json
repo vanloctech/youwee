@@ -1,8 +1,8 @@
 {
   "title": "Canale",
-  "description": "Urmărește canalele YouTube, Bilibili și Youku și descarcă automat videoclipuri noi",
+  "description": "Urmărește canalele YouTube, Bilibili, Youku și TikTok și descarcă automat videoclipuri noi",
   "addChannel": "Adăugați un canal",
-  "enterUrl": "Introduceți canalul URL (YouTube, Bilibili, Youku)",
+  "enterUrl": "Introduceți canalul URL (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "Lipiți canalul URL aici...",
   "paste": "Lipește",
   "supportedSites": "Sprijinit",
@@ -93,7 +93,7 @@
   "videoList": "Lista video",
   "back": "Înapoi",
   "error": {
-    "invalidUrl": "Vă rugăm să introduceți un canal valid URL (YouTube, Bilibili sau Youku)",
+    "invalidUrl": "Vă rugăm să introduceți un canal valid URL (YouTube, Bilibili, Youku sau TikTok)",
     "fetchFailed": "Nu s-au putut prelua videoclipurile canalului",
     "followFailed": "Canalul nu a fost urmărit",
     "alreadyFollowing": "Urmăresc deja acest canal"

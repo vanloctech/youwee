@@ -1,3 +1,4 @@
+mod channel_platform;
 mod command;
 mod extract;
 mod filename;
@@ -7,6 +8,7 @@ mod path;
 mod progress;
 mod security;
 
+pub use channel_platform::*;
 pub use command::*;
 pub use extract::*;
 pub use filename::*;

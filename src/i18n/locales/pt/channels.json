@@ -1,8 +1,8 @@
 {
   "title": "Canais",
-  "description": "Siga canais do YouTube, Bilibili e Youku e baixe os novos vídeos automaticamente",
+  "description": "Siga canais do YouTube, Bilibili, Youku e TikTok e baixe os novos vídeos automaticamente",
   "addChannel": "Adicionar Canal",
-  "enterUrl": "Insira o URL do canal (YouTube, Bilibili, Youku)",
+  "enterUrl": "Insira o URL do canal (YouTube, Bilibili, Youku, TikTok)",
   "urlPlaceholder": "Cole o URL do canal aqui...",
   "paste": "Colar",
   "supportedSites": "Suportados",
@@ -87,7 +87,7 @@
   "videoList": "Lista de Vídeos",
   "back": "Voltar",
   "error": {
-    "invalidUrl": "Por favor, insira um URL de canal válido (YouTube, Bilibili ou Youku)",
+    "invalidUrl": "Por favor, insira um URL de canal válido (YouTube, Bilibili, Youku ou TikTok)",
     "fetchFailed": "Falha ao buscar vídeos do canal",
     "followFailed": "Falha ao seguir o canal",
     "alreadyFollowing": "Já está seguindo este canal"
